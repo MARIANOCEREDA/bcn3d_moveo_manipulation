@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>bcn_gazebo</name>
+  <version>0.0.0</version>
+  <description>BCN Gazebo simulation in world</description>
+  <maintainer email="gmarianocereda@gmail.com">MARIANOCEREDA</maintainer>
+  <license>MIT</license>
+
+  <depend>bcn_description</depend>
+
+  <depend>ros_gz</depend>
+  <depend>xacro</depend>
+  <depend>gz_ros2_control</depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>rclpy</exec_depend>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

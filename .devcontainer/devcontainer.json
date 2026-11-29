@@ -1,0 +1,46 @@
+{
+    "name": "BCN3D Moveo",
+    "dockerFile": "../docker/Dockerfile",
+    "workspaceFolder": "/home/dev/ws",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools",
+                "ms-python.vscode-pylance",
+                "nonanonno.vscode-ros2",
+                "smilerobotics.urdf",
+                "redhat.vscode-xml",
+                "donjayamanne.githistory",
+                "github.copilot",
+                "ms-python.python",
+                "ms-azuretools.vscode-docker",
+                "eamodio.gitlens",
+                "anthropic.claude-code"
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "locale": "en"
+            }
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+
+    },
+    "mounts": [
+        "source=/dev,target=/dev,type=bind,consistency=cached",
+        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
+        "source=${localWorkspaceFolder},target=/home/dev/ws,type=bind,consistency=cached"
+    ],
+    "runArgs": [
+        "--env", "DISPLAY=${localEnv:DISPLAY}",
+        "--env", "QT_X11_NO_MITSHM=1",
+        "--gpus", "all",
+        "--shm-size=4g",
+        "--network", "host"
+    ],
+    "remoteUser": "dev",
+    "postCreateCommand": "echo 'Devcontainer ready 🚀'"
+}

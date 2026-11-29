@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+  BCN3D Moveo - robot description (5 DOF arm + parallel gripper)
+
+  Generated from the STL files in bcn_description/meshes. Every part was exported from CAD in its own
+  frame (millimetres, +Y up), so each part was placed by matching bolt patterns and bearing bores.
+
+  Frames / conventions (REP-103):
+    * base_link sits at the bottom centre of the base cylinder (1M2), +Z up, +X forward.
+    * All joint angles = 0 is the arm pointing straight up (shoulder, elbow and wrist aligned).
+    * joint_2, joint_3, joint_5 rotate about +Y: positive values tip the arm towards +X (forward).
+    * gripper_joint = 0 is closed; positive opens. The four-bar finger linkage is modelled with
+      mimic joints (URDF cannot express the closed chain).
+
+  Inertials are computed from the printed parts' geometry with a uniform effective density
+  (property "printed_density"); motors, bearings, belts and screws are NOT included.
+  Collision geometry uses one bounding box per part.
+
+  Parts not placed (assembly position not recoverable from the meshes alone):
+    base/Potes, articulation_1/1M3 (J1 motor support), electronics_box/*, belt tensioners T2M1BD/T2M1BI/
+    T3M1C/T4M1E, cover/Tapa_TBB, machine-tool/Cilinder.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bcn3d_moveo">
+
+  <xacro:include filename="include/common_macros.urdf.xacro"/>
+  <xacro:include filename="include/arm.urdf.xacro"/>
+  <xacro:include filename="include/gripper.urdf.xacro"/>
+  <xacro:include filename="include/camera.urdf.xacro"/>
+
+</robot>

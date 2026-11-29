@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  BCN3D Moveo - Stereolabs ZED Mini RGB-D camera. Requires include/common_macros.urdf.xacro.
+
+  Frames (ZED ROS 2 wrapper naming, prefix "camera"):
+    camera_link                       centre of the camera body, +X looking out of the lenses, +Z up
+    camera_left_camera_frame          left lens (the RGB / depth reference), +X forward
+    camera_left_camera_optical_frame  left lens, optical convention (+Z forward, +X right, +Y down)
+
+  Geometry from the datasheet: 124.5 x 30.5 x 26.5 mm (W x H x D), 62.9 g, 63 mm stereo baseline.
+  The body is a plain box (no mesh available); inertia is that of a uniform solid box.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Mount: camera fixed to base_link, looking forward and pitched down towards the table.
+       Same pose the Gazebo sensor used before (bcn_gazebo/urdf/include/sensors.urdf.xacro). -->
+  <xacro:property name="camera_parent" value="base_link"/>
+  <xacro:property name="camera_mount_xyz" value="0.122 0 0.257"/>
+  <xacro:property name="camera_mount_rpy" value="0 0.46 0"/>
+
+  <xacro:property name="zedm_width" value="0.1245"/>   <!-- along Y -->
+  <xacro:property name="zedm_height" value="0.0305"/>  <!-- along Z -->
+  <xacro:property name="zedm_depth" value="0.0265"/>   <!-- along X -->
+  <xacro:property name="zedm_mass" value="0.0629"/>
+  <xacro:property name="zedm_baseline" value="0.063"/>
+  <xacro:property name="camera_rgba" value="0.20 0.20 0.20 1.0"/>
+  <material name="camera_grey"><color rgba="${camera_rgba}"/></material>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="${camera_parent}"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_mount_xyz}" rpy="${camera_mount_rpy}"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${zedm_depth} ${zedm_width} ${zedm_height}"/></geometry>
+      <material name="camera_grey"><color rgba="${camera_rgba}"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${zedm_depth} ${zedm_width} ${zedm_height}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${zedm_mass}"/>
+      <inertia ixx="${zedm_mass / 12.0 * (zedm_width**2 + zedm_height**2)}" ixy="0" ixz="0"
+               iyy="${zedm_mass / 12.0 * (zedm_depth**2 + zedm_height**2)}" iyz="0"
+               izz="${zedm_mass / 12.0 * (zedm_depth**2 + zedm_width**2)}"/>
+    </inertial>
+  </link>
+
+  <!-- left lens: the ZED publishes RGB and depth in this frame -->
+  <joint name="camera_left_camera_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_left_camera_frame"/>
+    <origin xyz="0 ${zedm_baseline / 2.0} 0" rpy="0 0 0"/>
+  </joint>
+  <link name="camera_left_camera_frame"/>
+
+  <joint name="camera_left_camera_optical_joint" type="fixed">
+    <parent link="camera_left_camera_frame"/>
+    <child link="camera_left_camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="camera_left_camera_optical_frame"/>
+
+</robot>

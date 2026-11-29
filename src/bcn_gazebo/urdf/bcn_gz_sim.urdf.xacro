@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bcn3d_moveo">
+
+  <xacro:include filename="$(find bcn_description)/urdf/bcn.urdf.xacro" />
+
+  <xacro:arg name="mount_x" default="-0.3" />
+  <xacro:arg name="mount_y" default="0.0" />
+  <xacro:arg name="mount_z" default="0.75" />
+
+  <xacro:property name="gripper_p" value="0.05" />
+  <xacro:property name="gripper_d" value="0.0005" />
+  <xacro:property name="gripper_effort" value="0.5" />
+
+  <link name="world" />
+  <joint name="world_to_base" type="fixed">
+    <parent link="world" />
+    <child link="base_link" />
+    <origin xyz="$(arg mount_x) $(arg mount_y) $(arg mount_z)" rpy="0 0 0" />
+  </joint>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <!--
+    velocity:=true  -> joint velocity = p_gain * position error (clamped to cmd_max [rad/s]); stiff,
+  good for the arm.
+    velocity:=false -> PID torque (clamped to cmd_max [Nm]); used for the very light gripper links,
+  where direct
+                       velocity commands overshoot into the joint limits.
+  -->
+  <xacro:macro name="gz_position_controller"
+    params="joint topic velocity:=true p_gain:=4.0 i_gain:=0.0 d_gain:=0.0 cmd_max:=1.0">
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system"
+        name="gz::sim::systems::JointPositionController">
+        <joint_name>${joint}</joint_name>
+        <topic>${topic}</topic>
+        <use_velocity_commands>${str(velocity).lower()}</use_velocity_commands>
+        <p_gain>${p_gain}</p_gain>
+        <i_gain>${i_gain}</i_gain>
+        <d_gain>${d_gain}</d_gain>
+        <cmd_max>${cmd_max}</cmd_max>
+        <cmd_min>${-cmd_max}</cmd_min>
+        <initial_position>0.0</initial_position>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:gz_position_controller joint="joint_1" topic="/bcn/joint_1/cmd_pos" />
+  <xacro:gz_position_controller joint="joint_2" topic="/bcn/joint_2/cmd_pos" />
+  <xacro:gz_position_controller joint="joint_3" topic="/bcn/joint_3/cmd_pos" />
+  <xacro:gz_position_controller joint="joint_4" topic="/bcn/joint_4/cmd_pos" />
+  <xacro:gz_position_controller joint="joint_5" topic="/bcn/joint_5/cmd_pos" />
+
+  <!-- the actuated servo joint carries friction/damping from the description and the finger
+  reaction torques -->
+  <xacro:gz_position_controller joint="gripper_joint" topic="/bcn/gripper/cmd_pos" velocity="false"
+    p_gain="1.0" i_gain="2.0" d_gain="0.01" cmd_max="5.0" />
+  <xacro:gz_position_controller joint="gripper_idler_gear_joint" topic="/bcn/gripper/cmd_pos"
+    velocity="false"
+    p_gain="${gripper_p}" d_gain="${gripper_d}" cmd_max="${gripper_effort}" />
+  <xacro:gz_position_controller joint="gripper_right_pivot_joint" topic="/bcn/gripper/cmd_pos"
+    velocity="false"
+    p_gain="${gripper_p}" d_gain="${gripper_d}" cmd_max="${gripper_effort}" />
+  <xacro:gz_position_controller joint="gripper_left_pivot_joint" topic="/bcn/gripper/cmd_pos"
+    velocity="false"
+    p_gain="${gripper_p}" d_gain="${gripper_d}" cmd_max="${gripper_effort}" />
+  <xacro:gz_position_controller joint="gripper_right_finger_joint" topic="/bcn/gripper/cmd_pos"
+    velocity="false"
+    p_gain="${gripper_p}" d_gain="${gripper_d}" cmd_max="${gripper_effort}" />
+  <xacro:gz_position_controller joint="gripper_left_finger_joint" topic="/bcn/gripper/cmd_pos"
+    velocity="false"
+    p_gain="${gripper_p}" d_gain="${gripper_d}" cmd_max="${gripper_effort}" />
+
+  <!-- Sensors-->
+  <xacro:include filename="include/sensors.urdf.xacro" />
+
+</robot>

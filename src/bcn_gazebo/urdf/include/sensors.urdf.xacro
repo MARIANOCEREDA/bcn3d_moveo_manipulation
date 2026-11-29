@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bcn3d_moveo">
+
+    <gazebo reference="camera_left_camera_frame">
+        <!-- Based on Stereolabs ZED Mini -->
+        <sensor name="rs_front" type="rgbd_camera">
+            <pose>0 0 0 0 0 0</pose>
+            <!-- Gazebo publishes on: /camera/image, /camera/depth_image, /camera/points,
+                 /camera/camera_info (bridged to ROS with the same names in config/gz_ros_bridge.yaml).
+                 gz_frame_id applies to all outputs, but the point cloud is computed in the link
+                 convention (+X forward), so scripts/pointcloud_frame_relay.py re-stamps it with
+                 camera_left_camera_frame before it reaches /camera/points. -->
+            <topic>camera</topic>
+            <gz_frame_id>camera_left_camera_optical_frame</gz_frame_id>
+            <always_on>1</always_on>
+            <update_rate>30</update_rate>
+            <camera name="rs_front">
+                <horizontal_fov>1.48130</horizontal_fov>
+                <lens>
+                    <intrinsics>
+                        <fx>700.0</fx>
+                        <fy>700.0</fy>
+                        <cx>639.5</cx>
+                        <cy>359.5</cy>
+                        <s>0</s>
+                    </intrinsics>
+                </lens>
+                <distortion>
+                    <k1>-0.1700</k1>
+                    <k2>0.0250</k2>
+                    <k3>0.0</k3>
+                    <p1>0.0</p1>
+                    <p2>0.0</p2>
+                    <center>0.5 0.5</center>
+                </distortion>
+                <image>
+                    <width>1280</width>
+                    <height>720</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.01</near>
+                    <far>300</far>
+                </clip>
+                <depth_camera>
+                    <clip>
+                        <near>0.1</near>
+                        <far>15</far>
+                    </clip>
+                </depth_camera>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0</mean>
+                    <stddev>0.007</stddev>
+                </noise>
+            </camera>
+        </sensor>
+    </gazebo>
+
+</robot>

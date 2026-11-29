@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!-- BCN3D Moveo - 5 DOF arm: base_link .. link_5. Requires include/common_macros.urdf.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Joint limits. Position limits are estimates from the geometry; effort/velocity are placeholders. -->
+  <xacro:property name="j1_lim" value="${pi}"/>
+  <xacro:property name="j2_lim" value="${pi/2}"/>
+  <xacro:property name="j3_lim" value="${radians(120)}"/>
+  <xacro:property name="j4_lim" value="${pi}"/>
+  <xacro:property name="j5_lim" value="${radians(100)}"/>
+  <xacro:property name="arm_effort" value="20.0"/>
+  <xacro:property name="arm_velocity" value="1.0"/>
+  <xacro:property name="joint_damping" value="0.5"/>
+  <xacro:property name="joint_friction" value="0.1"/>
+
+  <xacro:macro name="arm_joint" params="name parent child xyz axis lower upper">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${arm_effort}" velocity="${arm_velocity}"/>
+      <dynamics damping="${joint_damping}" friction="${joint_friction}"/>
+    </joint>
+  </xacro:macro>
+
+  <link name="base_link">
+    <xacro:part_visual mesh="articulation_1/1M2.STL" xyz="-0.08 -0.08 0" rpy="${pi/2} 0 ${pi/2}" material="moveo_white" rgba="${white_rgba}"/>  <!-- 1M2 -->
+    <xacro:box_collision xyz="0 0.000001 0.0325" size="0.16 0.16 0.065"/>  <!-- 1M2 -->
+    <xacro:mesh_inertial volume="6.376622e-04" xyz="0.000005 0.000013 0.037156"
+        ixx="1.514510e-06" ixy="2.322896e-10" ixz="-5.658066e-11" iyy="1.515029e-06" iyz="-1.401530e-10" izz="2.622727e-06"/>
+  </link>
+
+  <xacro:arm_joint name="joint_1" parent="base_link" child="link_1" xyz="0 0 0.065" axis="0 0 1" lower="${-j1_lim}" upper="${j1_lim}"/>
+
+  <link name="link_1">
+    <xacro:part_visual mesh="articulation_1/1M1.STL" xyz="-0.08 -0.08 0" rpy="${pi/2} 0 ${pi/2}" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 1M1 -->
+    <xacro:part_visual mesh="articulation_2/2M1.STL" xyz="-0.08 -0.08 0.0255" rpy="${pi/2} 0 ${pi/2}" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 2M1 -->
+    <xacro:part_visual mesh="cover/Tapa_2M1.STL" xyz="-0.0315 -0.072 0.197" rpy="${-pi} 0 0" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa2M1_a -->
+    <xacro:part_visual mesh="cover/Tapa_2M1.STL" xyz="0.0315 0.072 0.197" rpy="${-pi} 0 ${-pi}" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa2M1_b -->
+    <xacro:box_collision xyz="0 -0.000001 0.01275" size="0.16 0.16 0.0255"/>  <!-- 1M1 -->
+    <!-- 2M1 is round about the joint_1 axis (max radius 0.0848 incl. covers); a square box would sweep its corners out to 0.113 -->
+    <xacro:cylinder_collision xyz="0 0 0.1255" rpy="0 0 0" radius="0.085" length="0.2"/>  <!-- 2M1 -->
+    <xacro:mesh_inertial volume="1.644906e-03" xyz="-0.000060 0.000048 0.085489"
+        ixx="1.102508e-05" ixy="-3.489365e-09" ixz="-6.059025e-09" iyy="9.208544e-06" iyz="6.000993e-09" izz="6.582725e-06"/>
+  </link>
+
+  <xacro:arm_joint name="joint_2" parent="link_1" child="link_2" xyz="0 0 0.1655" axis="0 1 0" lower="${-j2_lim}" upper="${j2_lim}"/>
+
+  <link name="link_2">
+    <xacro:part_visual mesh="articulation_2/2M2H.STL" xyz="0.06 0 0.07852" rpy="${pi} 0 ${-pi}" material="moveo_white" rgba="${white_rgba}"/>  <!-- 2M2H -->
+    <xacro:part_visual mesh="articulation_2/2M2M.STL" xyz="-0.06 0 0.07852" rpy="${-pi} 0 0" material="moveo_white" rgba="${white_rgba}"/>  <!-- 2M2M -->
+    <xacro:part_visual mesh="articulation_3/3M1.STL" xyz="-0.05632 -0.06986 0.07852" rpy="${pi/2} 0 ${pi/2}" material="moveo_white" rgba="${white_rgba}"/>  <!-- 3M1 -->
+    <xacro:part_visual mesh="cover/Tapa_3M1.STL" xyz="-0.18 -0.0538 0.24262" rpy="${-pi} 0 0" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa3M1_a -->
+    <xacro:part_visual mesh="cover/Tapa_3M1.STL" xyz="0.18 0.0538 0.24262" rpy="${-pi} 0 ${pi}" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa3M1_b -->
+    <xacro:box_collision xyz="0 0.02375 0.009258" size="0.12 0.0475 0.1385"/>  <!-- 2M2H -->
+    <xacro:box_collision xyz="0 -0.02375 0.009268" size="0.12 0.0475 0.1385"/>  <!-- 2M2M -->
+    <xacro:box_collision xyz="-0.000002 0 0.17357" size="0.095 0.1346 0.1901"/>  <!-- 3M1 -->
+    <xacro:mesh_inertial volume="1.800965e-03" xyz="-0.000021 0.000446 0.077237"
+        ixx="1.658542e-05" ixy="9.995528e-10" ixz="-1.036822e-08" iyy="1.589103e-05" iyz="-6.040678e-08" izz="3.438169e-06"/>
+  </link>
+
+  <xacro:arm_joint name="joint_3" parent="link_2" child="link_3" xyz="0 0 0.22112" axis="0 1 0" lower="${-j3_lim}" upper="${j3_lim}"/>
+
+  <link name="link_3">
+    <xacro:part_visual mesh="articulation_3/3M2.STL" xyz="-0.0475 0 0.1275" rpy="0 ${pi/2} 0" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 3M2 -->
+    <xacro:part_visual mesh="articulation_3/3M2C.STL" xyz="0.0475 0 0.1275" rpy="${-pi} ${pi/2} 0" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 3M2C -->
+    <xacro:box_collision xyz="0 0.019375 0.040002" size="0.095 0.0388 0.175"/>  <!-- 3M2 -->
+    <xacro:box_collision xyz="0 -0.019375 0.04" size="0.095 0.0388 0.175"/>  <!-- 3M2C -->
+    <xacro:mesh_inertial volume="6.547089e-04" xyz="-0.000085 0.000357 0.037994"
+        ixx="1.917191e-06" ixy="-1.821615e-11" ixz="-5.979188e-10" iyy="1.958505e-06" iyz="-9.255554e-09" izz="6.585723e-07"/>
+  </link>
+
+  <xacro:arm_joint name="joint_4" parent="link_3" child="link_4" xyz="0 0 0.1275" axis="0 0 1" lower="${-j4_lim}" upper="${j4_lim}"/>
+
+  <link name="link_4">
+    <xacro:part_visual mesh="articulation_4/4M1.STL" xyz="0.05 -0.04581 0" rpy="${pi/2} 0 ${-pi}" material="moveo_white" rgba="${white_rgba}"/>  <!-- 4M1 -->
+    <xacro:part_visual mesh="cover/Tapa_4M1.STL" xyz="0.039938 0.045398 0.09442" rpy="0.000057 1.0472 3.14159" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa4M1_a -->
+    <xacro:part_visual mesh="cover/Tapa_4M1.STL" xyz="-0.039938 -0.045398 0.09442" rpy="0.000057 1.0472 0" material="moveo_accent" rgba="${accent_rgba}"/>  <!-- Tapa4M1_b -->
+    <xacro:box_collision xyz="0 0.0348 0.077625" size="0.07 0.0196 0.03525"/>  <!-- 4M1 prong +y -->
+    <xacro:box_collision xyz="0 -0.0348 0.077625" size="0.07 0.0196 0.03525"/>  <!-- 4M1 prong -y -->
+    <xacro:cylinder_collision xyz="0 0.0348 0.09525" rpy="${pi/2} 0 0" radius="0.035" length="0.0196"/>  <!-- 4M1 prong +y top -->
+    <xacro:cylinder_collision xyz="0 -0.0348 0.09525" rpy="${pi/2} 0 0" radius="0.035" length="0.0196"/>  <!-- 4M1 prong -y top -->
+    <xacro:mesh_inertial volume="2.705240e-04" xyz="0.000859 0.000047 0.053466"
+        ixx="6.251307e-07" ixy="-2.116889e-10" ixz="1.015357e-08" iyy="5.238410e-07" iyz="-6.214073e-10" izz="3.056185e-07"/>
+  </link>
+
+  <xacro:arm_joint name="joint_5" parent="link_4" child="link_5" xyz="0 0 0.09525" axis="0 1 0" lower="${-j5_lim}" upper="${j5_lim}"/>
+
+  <link name="link_5">
+    <xacro:part_visual mesh="articulation_4/4M2.STL" xyz="0.035 0 0.041" rpy="${pi} 0 ${-pi}" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 4M2 -->
+    <xacro:part_visual mesh="articulation_4/4M2C.STL" xyz="-0.035 0 0.041" rpy="${-pi} 0 0" material="moveo_blue" rgba="${blue_rgba}"/>  <!-- 4M2C -->
+    <xacro:box_collision xyz="0 0.012 0.003" size="0.07 0.024 0.076"/>  <!-- 4M2 -->
+    <xacro:box_collision xyz="0 -0.012 0.003" size="0.07 0.024 0.076"/>  <!-- 4M2C -->
+    <xacro:mesh_inertial volume="1.562454e-04" xyz="0 0.000375 0.003798"
+        ixx="8.848660e-08" ixy="-2.908204e-13" ixz="2.116169e-13" iyy="1.052049e-07" iyz="-6.254655e-10" izz="7.394953e-08"/>
+  </link>
+
+</robot>

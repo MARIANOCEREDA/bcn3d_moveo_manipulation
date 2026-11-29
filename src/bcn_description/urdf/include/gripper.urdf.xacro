@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<!-- BCN3D Moveo - parallel gripper, mounted on link_5. Requires include/common_macros.urdf.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="gripper_open" value="${radians(60)}"/>
+
+  <!-- Gripper linkage joint, driven by gripper_joint through a mimic tag -->
+  <xacro:macro name="gripper_mimic_joint" params="name parent child xyz axis">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${-gripper_open}" upper="${gripper_open}" effort="5.0" velocity="2.0"/>
+      <mimic joint="gripper_joint" multiplier="1.0" offset="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <joint name="gripper_mount" type="fixed">
+    <parent link="link_5"/>
+    <child link="gripper_base"/>
+    <origin xyz="0 0 0.041" rpy="0 0 0"/>
+  </joint>
+
+  <link name="gripper_base">
+    <xacro:part_visual mesh="machine-tool/Bottom_Plate.STL" xyz="-0.026 0.03 0" rpy="0 0 ${-pi/2}" material="moveo_black" rgba="${black_rgba}"/>  <!-- BottomPlate -->
+    <xacro:part_visual mesh="machine-tool/Top_Plate.STL" xyz="0.026 -0.03 0" rpy="0 0 ${pi/2}" material="moveo_black" rgba="${black_rgba}"/>  <!-- TopPlate -->
+    <!-- The plates form a 10 mm floor plus two side walls at |x| >= 0.021; the gears, pivot arms and fingers move in the
+         open space between the walls, so a solid box per plate would make them collide with gripper_base. -->
+    <xacro:box_collision xyz="-0.0155 0 0.005" size="0.021 0.048 0.01"/>  <!-- BottomPlate floor -->
+    <xacro:box_collision xyz="-0.0235 -0.001624 0.0295" size="0.005 0.0632 0.039"/>  <!-- BottomPlate wall -->
+    <xacro:box_collision xyz="-0.0172 -0.001624 0.0225" size="0.0076 0.0632 0.025"/>  <!-- BottomPlate servo block -->
+    <xacro:box_collision xyz="0.0155 0 0.005" size="0.021 0.048 0.01"/>  <!-- TopPlate floor -->
+    <xacro:box_collision xyz="0.0235 0 0.0295" size="0.005 0.06 0.039"/>  <!-- TopPlate wall -->
+    <xacro:mesh_inertial volume="3.147778e-05" xyz="0.000449 0.000493 0.01812"
+        ixx="1.444869e-08" ixy="3.120443e-10" ixz="-8.049022e-11" iyy="2.087491e-08" iyz="-9.372979e-11" izz="2.242679e-08"/>
+  </link>
+
+  <!-- servo gear (actuated). Positive opens the gripper. -->
+  <joint name="gripper_joint" type="revolute">
+    <parent link="gripper_base"/>
+    <child link="gripper_servo_gear"/>
+    <origin xyz="0 -0.014 0.024" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0.0" upper="${gripper_open}" effort="5.0" velocity="2.0"/>
+    <dynamics damping="0.05" friction="0.01"/>
+  </joint>
+
+  <link name="gripper_servo_gear">
+    <xacro:part_visual mesh="machine-tool/Servo_Gear.STL" xyz="0.0031 -0.015 0.044" rpy="${-pi/2} ${pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- gear_right -->
+    <xacro:box_collision xyz="-0.000020 -0.000011 0.014555" size="0.006 0.03 0.0589"/>  <!-- gear_right -->
+    <xacro:mesh_inertial volume="4.780804e-06" xyz="-0.000020 -0.000394 0.006596"
+        ixx="1.127325e-09" ixy="-2.161433e-17" ixz="-5.786424e-18" iyy="9.319489e-10" iyz="-1.642216e-11" izz="2.233380e-10"/>
+  </link>
+
+  <xacro:gripper_mimic_joint name="gripper_idler_gear_joint" parent="gripper_base" child="gripper_idler_gear" xyz="0 0.014 0.024" axis="-1 0 0"/>
+
+  <link name="gripper_idler_gear">
+    <xacro:part_visual mesh="machine-tool/Idol_Gear.STL" xyz="0.0031 -0.015 0.044" rpy="${-pi/2} ${pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- gear_left -->
+    <xacro:box_collision xyz="-0.000031 0.000013 0.0145" size="0.006 0.03 0.059"/>  <!-- gear_left -->
+    <xacro:mesh_inertial volume="4.903139e-06" xyz="-0.000031 0.000405 0.006454"
+        ixx="1.134306e-09" ixy="6.195762e-17" ixz="-3.325851e-16" iyy="9.383058e-10" iyz="1.911065e-11" izz="2.246822e-10"/>
+  </link>
+
+  <xacro:gripper_mimic_joint name="gripper_right_pivot_joint" parent="gripper_base" child="gripper_right_pivot_arm" xyz="0 -0.007 0.044" axis="1 0 0"/>
+
+  <link name="gripper_right_pivot_arm">
+    <xacro:part_visual mesh="machine-tool/Pivot_Arm.STL" xyz="-0.003 -0.004 -0.004" rpy="${-pi/2} ${-pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- pivot_right -->
+    <xacro:box_collision xyz="0 0 0.02" size="0.006 0.008 0.048"/>  <!-- pivot_right -->
+    <xacro:mesh_inertial volume="1.637121e-06" xyz="0 0 0.02"
+        ixx="3.045066e-10" ixy="-1.990835e-17" ixz="-1.957453e-19" iyy="3.036074e-10" iyz="-1.676455e-19" izz="1.029493e-11"/>
+  </link>
+
+  <xacro:gripper_mimic_joint name="gripper_left_pivot_joint" parent="gripper_base" child="gripper_left_pivot_arm" xyz="0 0.007 0.044" axis="-1 0 0"/>
+
+  <link name="gripper_left_pivot_arm">
+    <xacro:part_visual mesh="machine-tool/Pivot_Arm.STL" xyz="-0.003 -0.004 -0.004" rpy="${-pi/2} ${-pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- pivot_left -->
+    <xacro:box_collision xyz="0 0 0.02" size="0.006 0.008 0.048"/>  <!-- pivot_left -->
+    <xacro:mesh_inertial volume="1.637121e-06" xyz="0 0 0.02"
+        ixx="3.045066e-10" ixy="-1.990835e-17" ixz="-1.957453e-19" iyy="3.036074e-10" iyz="-1.676454e-19" izz="1.029493e-11"/>
+  </link>
+
+  <!-- fingers counter-rotate on the gear arms, so they stay parallel (four-bar linkage) -->
+  <xacro:gripper_mimic_joint name="gripper_right_finger_joint" parent="gripper_servo_gear" child="gripper_right_finger" xyz="0 0 0.04" axis="-1 0 0"/>
+
+  <link name="gripper_right_finger">
+    <xacro:part_visual mesh="machine-tool/Gripper_Right.STL" xyz="-0.0096 -0.00731 -0.01002" rpy="${-pi/2} ${-pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- finger_right -->
+    <xacro:box_collision xyz="-0.000026 0.003497 0.028775" size="0.018 0.021 0.0715"/>  <!-- finger_right -->
+    <xacro:mesh_inertial volume="1.028380e-05" xyz="-0.000024 0.007007 0.02831"
+        ixx="3.924756e-09" ixy="8.171332e-14" ixz="4.080128e-13" iyy="3.994623e-09" iyz="-6.018577e-10" izz="5.526727e-10"/>
+  </link>
+
+  <xacro:gripper_mimic_joint name="gripper_left_finger_joint" parent="gripper_idler_gear" child="gripper_left_finger" xyz="0 0 0.04" axis="1 0 0"/>
+
+  <link name="gripper_left_finger">
+    <xacro:part_visual mesh="machine-tool/Gripper_Left.STL" xyz="0.0096 0.00731 -0.01002" rpy="${pi/2} ${-pi/2} 0" material="moveo_black" rgba="${black_rgba}"/>  <!-- finger_left -->
+    <xacro:box_collision xyz="0.000026 -0.003497 0.028775" size="0.018 0.021 0.0715"/>  <!-- finger_left -->
+    <xacro:mesh_inertial volume="1.028380e-05" xyz="0.000028 -0.007007 0.02831"
+        ixx="3.924755e-09" ixy="-8.163384e-14" ixz="4.131264e-13" iyy="3.994622e-09" iyz="6.018576e-10" izz="5.526726e-10"/>
+  </link>
+
+  <!-- tool centre point: between the fingertips, gripper closed -->
+  <joint name="tool0_joint" type="fixed">
+    <parent link="gripper_base"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.118542" rpy="0 0 0"/>
+  </joint>
+  <link name="tool0"/>
+
+</robot>

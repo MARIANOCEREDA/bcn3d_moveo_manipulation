@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: bcn_description
+    relative_path: urdf/bcn.urdf.xacro
+  srdf:
+    relative_path: config/bcn3d_moveo.srdf
+  package_settings:
+    author_name: mariano
+    author_email: gmarianocereda@gmail.com
+    generated_timestamp: 1795974530

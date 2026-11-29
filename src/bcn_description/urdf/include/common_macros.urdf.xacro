@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- BCN3D Moveo - shared properties, materials and link/geometry macros used by arm and gripper -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="mesh_root" value="package://bcn_description/meshes"/>
+  <!-- PLA (1240 kg/m^3) printed at roughly 50 % effective fill -->
+  <xacro:property name="printed_density" value="650.0"/>
+
+  <!-- Colours: arm links alternate blue / white, gripper in black, covers in the accent colour -->
+  <xacro:property name="blue_rgba" value="0.10 0.35 0.80 1.0"/>
+  <xacro:property name="white_rgba" value="0.92 0.92 0.92 1.0"/>
+  <xacro:property name="black_rgba" value="0.08 0.08 0.08 1.0"/>
+  <xacro:property name="accent_rgba" value="0.95 0.45 0.10 1.0"/>
+  <material name="moveo_blue"><color rgba="${blue_rgba}"/></material>
+  <material name="moveo_white"><color rgba="${white_rgba}"/></material>
+  <material name="moveo_black"><color rgba="${black_rgba}"/></material>
+  <material name="moveo_accent"><color rgba="${accent_rgba}"/></material>
+
+  <xacro:macro name="part_visual" params="mesh xyz rpy material rgba">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><mesh filename="${mesh_root}/${mesh}" scale="0.001 0.001 0.001"/></geometry>
+      <material name="${material}">
+        <color rgba="${rgba}"/>
+      </material>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="box_collision" params="xyz size">
+    <collision>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <!-- volume [m^3] and inertia per unit density [m^5]; both are scaled by printed_density -->
+  <xacro:macro name="cylinder_collision" params="xyz rpy radius length">
+    <collision>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="mesh_inertial" params="volume xyz ixx ixy ixz iyy iyz izz">
+    <inertial>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <mass value="${printed_density * volume}"/>
+      <inertia ixx="${printed_density * ixx}" ixy="${printed_density * ixy}" ixz="${printed_density * ixz}"
+               iyy="${printed_density * iyy}" iyz="${printed_density * iyz}" izz="${printed_density * izz}"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>
