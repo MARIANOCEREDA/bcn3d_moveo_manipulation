@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  BCN3D Moveo for Gazebo Sim + MoveIt.
+
+  Same description as bcn_description, driven through gz_ros2_control so the controllers in
+  bcn_moveit_config/config/ros2_controllers.yaml (arm_controller, gripper_controller,
+  joint_state_broadcaster) provide the FollowJointTrajectory actions MoveIt executes on.
+
+  base_link stays the URDF root, because the MoveIt SRDF attaches it to "world" with a virtual joint.
+  The robot is fixed to the Gazebo world with an SDF joint instead, at the pose the launch file spawns it at.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bcn3d_moveo">
+
+  <xacro:arg name="controllers_file" default="$(find bcn_moveit_config)/config/ros2_controllers.yaml"/>
+
+  <xacro:include filename="$(find bcn_description)/urdf/bcn.urdf.xacro"/>
+  <xacro:include filename="$(find bcn_gazebo)/urdf/include/sensors.urdf.xacro"/>
+
+  <gazebo>
+    <joint name="world_to_base" type="fixed">
+      <parent>world</parent>
+      <child>base_link</child>
+    </joint>
+  </gazebo>
+
+  <xacro:macro name="actuated_joint" params="name initial:=0.0">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">${initial}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Mimic joints (gripper linkage) follow gripper_joint; ros2_control forbids command interfaces on them. -->
+  <xacro:macro name="mimic_joint" params="name">
+    <joint name="${name}">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:actuated_joint name="joint_1"/>
+    <xacro:actuated_joint name="joint_2"/>
+    <xacro:actuated_joint name="joint_3"/>
+    <xacro:actuated_joint name="joint_4"/>
+    <xacro:actuated_joint name="joint_5"/>
+    <!-- just inside the lower limit (0): physics noise at exactly 0 reads as out of bounds in MoveIt -->
+    <xacro:actuated_joint name="gripper_joint" initial="0.01"/>
+    <xacro:mimic_joint name="gripper_idler_gear_joint"/>
+    <xacro:mimic_joint name="gripper_right_pivot_joint"/>
+    <xacro:mimic_joint name="gripper_left_pivot_joint"/>
+    <xacro:mimic_joint name="gripper_right_finger_joint"/>
+    <xacro:mimic_joint name="gripper_left_finger_joint"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -36,12 +36,13 @@
         <joint name="joint_4" value="0"/>
         <joint name="joint_5" value="0"/>
     </group_state>
-    <!-- gripper_joint: 0 = closed, positive opens (URDF limit 60 deg = 1.0472 rad, kept just inside it). Mimic joints follow. -->
+    <!-- gripper_joint: 0 = closed, positive opens (URDF limits 0 .. 1.0472 rad). Both poses are kept just inside the limits,
+         because in simulation a joint sitting exactly on a limit reads as slightly outside it. Mimic joints follow. -->
     <group_state name="open" group="gripper">
-        <joint name="gripper_joint" value="1.047"/>
+        <joint name="gripper_joint" value="1.037"/>
     </group_state>
     <group_state name="close" group="gripper">
-        <joint name="gripper_joint" value="0"/>
+        <joint name="gripper_joint" value="0.01"/>
     </group_state>
     <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
     <end_effector name="gripper" parent_link="gripper_base" group="gripper" parent_group="arm"/>
