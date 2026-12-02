@@ -18,10 +18,10 @@
                 <horizontal_fov>1.48130</horizontal_fov>
                 <lens>
                     <intrinsics>
-                        <fx>700.0</fx>
-                        <fy>700.0</fy>
-                        <cx>639.5</cx>
-                        <cy>359.5</cy>
+                        <fx>367.5</fx>
+                        <fy>367.5</fy>
+                        <cx>335.5</cx>
+                        <cy>187.5</cy>
                         <s>0</s>
                     </intrinsics>
                 </lens>
@@ -34,8 +34,8 @@
                     <center>0.5 0.5</center>
                 </distortion>
                 <image>
-                    <width>1280</width>
-                    <height>720</height>
+                    <width>672</width>
+                    <height>376</height>
                     <format>R8G8B8</format>
                 </image>
                 <clip>

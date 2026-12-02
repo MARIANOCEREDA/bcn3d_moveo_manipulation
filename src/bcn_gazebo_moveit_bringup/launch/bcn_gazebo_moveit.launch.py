@@ -9,15 +9,20 @@ from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable,
     DeclareLaunchArgument,
+    EmitEvent,
     IncludeLaunchDescription,
     RegisterEventHandler,
 )
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
+from launch.events import matches_action
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
-from launch_ros.actions import Node
+from launch_ros.actions import LifecycleNode, Node
+from launch_ros.event_handlers import OnStateTransition
+from launch_ros.events.lifecycle import ChangeState
 from launch_ros.substitutions import FindPackageShare
+from lifecycle_msgs.msg import Transition
 from moveit_configs_utils import MoveItConfigsBuilder
 
 
@@ -59,7 +64,8 @@ def generate_launch_description():
     )
     controllers_config = PathJoinSubstitution([moveit_config_share, 'config', 'ros2_controllers.yaml'])
     bridge_config = PathJoinSubstitution([pkg_share, 'config', 'gz_ros_bridge.yaml'])
-    rviz_config = PathJoinSubstitution([moveit_config_share, 'config', 'moveit.rviz'])
+    rviz_config = PathJoinSubstitution([pkg_share, 'config', 'bcn_gazebo_moveit.rviz'])
+    passthrough_filter_config = PathJoinSubstitution([pkg_share, 'config', 'pcl_passthrough_filter.yaml'])
 
     gz_resource_path_env = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH',
@@ -101,6 +107,35 @@ def generate_launch_description():
         output='screen',
         parameters=[{'frame_id': 'camera_left_camera_frame', 'use_sim_time': True}],
         remappings=[('points_in', '/camera/points_raw'), ('points_out', '/camera/points')],
+    )
+
+    pcl_passthrough_filter_node = LifecycleNode(
+        package='bcn_perception',
+        executable='pcl_passthrough_filter_node',
+        name='pcl_passthrough_filter',
+        namespace='',
+        output='screen',
+        parameters=[passthrough_filter_config, {'use_sim_time': True}],
+    )
+    configure_pcl_passthrough_filter_event = EmitEvent(
+        event=ChangeState(
+            lifecycle_node_matcher=matches_action(pcl_passthrough_filter_node),
+            transition_id=Transition.TRANSITION_CONFIGURE,
+        ),
+    )
+    activate_pcl_passthrough_filter_event = EmitEvent(
+        event=ChangeState(
+            lifecycle_node_matcher=matches_action(pcl_passthrough_filter_node),
+            transition_id=Transition.TRANSITION_ACTIVATE,
+        ),
+    )
+    activate_pcl_passthrough_filter_handler = RegisterEventHandler(
+        OnStateTransition(
+            target_lifecycle_node=pcl_passthrough_filter_node,
+            start_state='configuring',
+            goal_state='inactive',
+            entities=[activate_pcl_passthrough_filter_event],
+        ),
     )
 
     controller_spawner_node = Node(
@@ -169,6 +204,9 @@ def generate_launch_description():
     ld.add_action(spawn_robot_node)
     ld.add_action(gz_ros_bridge_node)
     ld.add_action(pointcloud_frame_relay_node)
+    ld.add_action(activate_pcl_passthrough_filter_handler)
+    ld.add_action(pcl_passthrough_filter_node)
+    ld.add_action(configure_pcl_passthrough_filter_event)
     ld.add_action(spawn_controllers_after_robot_handler)
     ld.add_action(static_virtual_joint_tf_node)
     ld.add_action(move_group_node)
