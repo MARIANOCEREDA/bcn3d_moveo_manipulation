@@ -9,20 +9,16 @@ from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable,
     DeclareLaunchArgument,
-    EmitEvent,
     IncludeLaunchDescription,
     RegisterEventHandler,
 )
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
-from launch.events import matches_action
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
-from launch_ros.actions import LifecycleNode, Node
-from launch_ros.event_handlers import OnStateTransition
-from launch_ros.events.lifecycle import ChangeState
+from launch_ros.actions import ComposableNodeContainer, Node
+from launch_ros.descriptions import ComposableNode
 from launch_ros.substitutions import FindPackageShare
-from lifecycle_msgs.msg import Transition
 from moveit_configs_utils import MoveItConfigsBuilder
 
 
@@ -65,7 +61,8 @@ def generate_launch_description():
     controllers_config = PathJoinSubstitution([moveit_config_share, 'config', 'ros2_controllers.yaml'])
     bridge_config = PathJoinSubstitution([pkg_share, 'config', 'gz_ros_bridge.yaml'])
     rviz_config = PathJoinSubstitution([pkg_share, 'config', 'bcn_gazebo_moveit.rviz'])
-    passthrough_filter_config = PathJoinSubstitution([pkg_share, 'config', 'pcl_passthrough_filter.yaml'])
+    workspace_detector_config = PathJoinSubstitution([pkg_share, 'config', 'workspace_detector.yaml'])
+    object_detector_config = PathJoinSubstitution([pkg_share, 'config', 'object_detector.yaml'])
 
     gz_resource_path_env = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH',
@@ -109,33 +106,44 @@ def generate_launch_description():
         remappings=[('points_in', '/camera/points_raw'), ('points_out', '/camera/points')],
     )
 
-    pcl_passthrough_filter_node = LifecycleNode(
+    workspace_detector_component = ComposableNode(
         package='bcn_perception',
-        executable='pcl_passthrough_filter_node',
-        name='pcl_passthrough_filter',
+        plugin='bcn_perception::WorkspaceDetectorNode',
+        name='workspace_detector',
+        namespace='',
+        parameters=[workspace_detector_config, {'use_sim_time': True}],
+        extra_arguments=[{'use_intra_process_comms': True}],
+    )
+    object_detector_component = ComposableNode(
+        package='bcn_perception',
+        plugin='bcn_perception::ObjectDetectorNode',
+        name='object_detector',
+        namespace='',
+        parameters=[object_detector_config, {'use_sim_time': True}],
+        extra_arguments=[{'use_intra_process_comms': True}],
+    )
+    perception_container = ComposableNodeContainer(
+        package='rclcpp_components',
+        executable='component_container_mt',
+        name='perception_container',
         namespace='',
         output='screen',
-        parameters=[passthrough_filter_config, {'use_sim_time': True}],
+        parameters=[{'use_sim_time': True}],
+        composable_node_descriptions=[workspace_detector_component, object_detector_component],
     )
-    configure_pcl_passthrough_filter_event = EmitEvent(
-        event=ChangeState(
-            lifecycle_node_matcher=matches_action(pcl_passthrough_filter_node),
-            transition_id=Transition.TRANSITION_CONFIGURE,
-        ),
-    )
-    activate_pcl_passthrough_filter_event = EmitEvent(
-        event=ChangeState(
-            lifecycle_node_matcher=matches_action(pcl_passthrough_filter_node),
-            transition_id=Transition.TRANSITION_ACTIVATE,
-        ),
-    )
-    activate_pcl_passthrough_filter_handler = RegisterEventHandler(
-        OnStateTransition(
-            target_lifecycle_node=pcl_passthrough_filter_node,
-            start_state='configuring',
-            goal_state='inactive',
-            entities=[activate_pcl_passthrough_filter_event],
-        ),
+    lifecycle_manager_node = Node(
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_perception',
+        output='screen',
+        parameters=[
+            {
+                'node_names': ['workspace_detector', 'object_detector'],
+                'autostart': True,
+                'bond_timeout': 0.0,
+                'use_sim_time': True,
+            }
+        ],
     )
 
     controller_spawner_node = Node(
@@ -204,9 +212,8 @@ def generate_launch_description():
     ld.add_action(spawn_robot_node)
     ld.add_action(gz_ros_bridge_node)
     ld.add_action(pointcloud_frame_relay_node)
-    ld.add_action(activate_pcl_passthrough_filter_handler)
-    ld.add_action(pcl_passthrough_filter_node)
-    ld.add_action(configure_pcl_passthrough_filter_event)
+    ld.add_action(perception_container)
+    ld.add_action(lifecycle_manager_node)
     ld.add_action(spawn_controllers_after_robot_handler)
     ld.add_action(static_virtual_joint_tf_node)
     ld.add_action(move_group_node)

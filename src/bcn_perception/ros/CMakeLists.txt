@@ -10,32 +10,14 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 # ROS-agnostic C++ libraries wrapped by the nodes of this package
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../cpp ${CMAKE_CURRENT_BINARY_DIR}/cpp)
 
-add_library(pcl_passthrough_filter_component SHARED src/pcl_passtrough_filter_node.cpp)
-target_compile_features(pcl_passthrough_filter_component PUBLIC cxx_std_17)
-target_include_directories(pcl_passthrough_filter_component PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
-
-target_link_libraries(pcl_passthrough_filter_component PUBLIC
-  rclcpp::rclcpp
-  rclcpp_lifecycle::rclcpp_lifecycle
-  rclcpp_components::component
-  ${sensor_msgs_TARGETS}
-  bcn_perception_cpp::pcl_passthrough_filter)
-
-rclcpp_components_register_node(pcl_passthrough_filter_component
-  PLUGIN "bcn_perception::PCLPassthroughFilterNode"
-  EXECUTABLE pcl_passthrough_filter_node)
-
-install(TARGETS pcl_passthrough_filter_component
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin)
-install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
+# ROS nodes, one per subdirectory
+add_subdirectory(workspace_detector)
+add_subdirectory(object_detector)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

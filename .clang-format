@@ -1,0 +1,77 @@
+# C++ house style for this workspace (see .claude/skills/ros2-cpp/SKILL.md, "Style used in this repo").
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++17
+
+# 4 spaces, contents of every namespace indented, no tabs.
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+NamespaceIndentation: All
+FixNamespaceComments: true
+ColumnLimit: 110
+
+# public/private indented one level inside the class, members two levels.
+IndentAccessModifiers: true
+EmptyLineBeforeAccessModifier: LogicalBlock
+
+# Braces on their own line for namespace, class, struct, enum and function;
+# control statements (if/for/while/switch) keep the brace on the same line.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterNamespace: true
+  AfterClass: true
+  AfterStruct: true
+  AfterUnion: true
+  AfterEnum: true
+  AfterFunction: true
+  AfterControlStatement: Never
+  AfterCaseLabel: false
+  AfterExternBlock: true
+  BeforeCatch: false
+  BeforeElse: false
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  SplitEmptyFunction: true
+  SplitEmptyRecord: true
+  SplitEmptyNamespace: true
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortLambdasOnASingleLine: All
+
+# `const Foo & foo`, `char ** argv`.
+PointerAlignment: Middle
+ReferenceAlignment: Middle
+
+# Constructor initialisers on their own line, starting with ':' at the function's indentation.
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 0
+PackConstructorInitializers: NextLine
+
+# Arguments that don't fit go on the next line(s), indented once.
+AlignAfterOpenBracket: AlwaysBreak
+AllowAllArgumentsOnNextLine: true
+AllowAllParametersOfDeclarationOnNextLine: true
+BinPackArguments: true
+BinPackParameters: true
+
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+
+# Includes: own header, then std, then third-party (<pcl/...>, <Eigen/...>),
+# then ROS and project headers ("..."), each group sorted alphabetically.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeIsMainRegex: '(_node)?$'
+IncludeCategories:
+  - Regex: '^<[a-z_]+>$'
+    Priority: 1
+  - Regex: '^<.*>$'
+    Priority: 2
+  - Regex: '^".*"$'
+    Priority: 3
+...

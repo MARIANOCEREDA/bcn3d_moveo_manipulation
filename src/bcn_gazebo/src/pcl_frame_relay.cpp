@@ -12,7 +12,7 @@ namespace pcl_frame_relay
         frame_id_ = declare_parameter<std::string>("frame_id", "camera_left_camera_frame");
         pcl_pub_ = create_publisher<sensor_msgs::msg::PointCloud2>("points_out", 5);
         pcl_sub_ = create_subscription<sensor_msgs::msg::PointCloud2>(
-            "points_in", rclcpp::SensorDataQoS(),
+            "points_in", rclcpp::SensorDataQoS().reliable(),
             [this](sensor_msgs::msg::PointCloud2::UniquePtr msg) { relay(std::move(msg)); });
     }
 

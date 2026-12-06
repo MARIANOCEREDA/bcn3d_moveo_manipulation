@@ -29,7 +29,7 @@ COLCON_BUILD := colcon build \
 	--parallel-workers $(JOBS) \
 	--event-handlers console_cohesion+ \
 	$(COLCON_ARGS) \
-	--cmake-args -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) $(CMAKE_ARGS)
+	--cmake-args -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON $(CMAKE_ARGS)
 
 # $(call banner,text)
 define banner

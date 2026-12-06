@@ -3,10 +3,9 @@ Panels:
     Help Height: 0
     Name: Displays
     Property Tree Widget:
-      Expanded:
-        - /FilteredPointCloud1
+      Expanded: ~
       Splitter Ratio: 0.5
-    Tree Height: 235
+    Tree Height: 140
   - Class: rviz_common/Help
     Name: Help
   - Class: rviz_common/Views
@@ -284,8 +283,8 @@ Visualization Manager:
     - Alpha: 1
       Autocompute Intensity Bounds: true
       Autocompute Value Bounds:
-        Max Value: 0.04243530333042145
-        Min Value: -0.02580493688583374
+        Max Value: 0.04532560706138611
+        Min Value: -0.025753706693649292
         Value: true
       Axis: Z
       Channel Name: intensity
@@ -311,9 +310,54 @@ Visualization Manager:
         Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Best Effort
-        Value: /camera/points_passthrough_filtered
+        Value: /points/workspace
       Use Fixed Frame: true
       Use rainbow: true
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Depth Image
+      Normalize Range: false
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Transport Override: ""
+        Value: /camera/depth_image
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Color Image
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Transport Override: ""
+        Value: /camera/image
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Depth Image Workspace
+      Normalize Range: false
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Transport Override: ""
+        Value: /depth_image/workspace
       Value: true
   Enabled: true
   Global Options:
@@ -348,12 +392,18 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.24000005424022675
+      Pitch: -0.054999954998493195
       Target Frame: base_link
       Value: Orbit (rviz_default_plugins)
-      Yaw: 5.695184707641602
+      Yaw: 5.7051849365234375
     Saved: ~
 Window Geometry:
+  Color Image:
+    collapsed: false
+  Depth Image:
+    collapsed: false
+  Depth Image Workspace:
+    collapsed: false
   Displays:
     collapsed: false
   Height: 975
@@ -365,7 +415,7 @@ Window Geometry:
     collapsed: false
   MotionPlanning - Trajectory Slider:
     collapsed: false
-  QMainWindow State: 000000ff00000000fd0000000100000000000002b40000037bfc0200000005fb00000044004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000001600000016fb000000100044006900730070006c006100790073010000003a00000125000000c600fffffffb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e00670100000165000001940000016200fffffffb0000000800480065006c0070000000029a0000006e0000006e00fffffffb0000000a0056006900650077007301000002ff000000b60000009e00ffffff000001f60000037b00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd00000001000000000000025a0000037bfc0200000008fb00000044004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000001600000016fb000000100044006900730070006c006100790073010000003a000000c6000000c600fffffffc00000106000001620000016200fffffffa000000010100000002fb0000000a0049006d0061006700650000000000ffffffff0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e006701000000000000025a000001d500fffffffb0000000800480065006c0070000000029a0000006e0000006e00fffffffb0000000a00560069006500770073000000026e0000009e0000009e00fffffffb000000160044006500700074006800200049006d006100670065010000026e000000580000001600fffffffb000000160043006f006c006f007200200049006d00610067006501000002cc000000750000001600fffffffb0000002a0044006500700074006800200049006d00610067006500200057006f0072006b0073007000610063006501000003470000006e0000001600ffffff000002500000037b00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Views:
     collapsed: false
   Width: 1200

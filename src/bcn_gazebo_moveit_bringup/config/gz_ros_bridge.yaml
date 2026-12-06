@@ -29,3 +29,10 @@
   ros_type_name: sensor_msgs/msg/CameraInfo
   gz_type_name: gz.msgs.CameraInfo
   direction: GZ_TO_ROS
+
+# workspace_detector output, published to Gazebo
+- ros_topic_name: /points/workspace
+  gz_topic_name: /points/workspace
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: ROS_TO_GZ

@@ -1,8 +1,0 @@
-pcl_passthrough_filter:
-  ros__parameters:
-    input_topic: /camera/points
-    output_topic: /camera/points_passthrough_filtered
-    x_limits: [0.05, 1.5]
-    y_limits: [-0.6, 0.6]
-    z_limits: [-1.0, 1.0]
-    display_latency: true
