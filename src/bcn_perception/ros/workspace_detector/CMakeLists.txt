@@ -1,4 +1,4 @@
-# Lifecycle component wrapping bcn_perception_cpp::pcl_passthrough_filter
+# Lifecycle component wrapping bcn_perception_cpp::plane_limits_finder and workspace_segmenter
 add_library(workspace_detector_component SHARED src/workspace_detector_node.cpp)
 target_compile_features(workspace_detector_component PUBLIC cxx_std_17)
 target_include_directories(workspace_detector_component PUBLIC
@@ -9,10 +9,8 @@ target_link_libraries(workspace_detector_component PUBLIC
   rclcpp_lifecycle::rclcpp_lifecycle
   rclcpp_components::component
   ${sensor_msgs_TARGETS}
-  bcn_perception_cpp::pcl_passthrough_filter
   bcn_perception_cpp::plane_limits_finder
-  bcn_perception_cpp::depth_image_filter
-  tf2_ros::tf2_ros)
+  bcn_perception_cpp::workspace_segmenter)
 
 rclcpp_components_register_node(workspace_detector_component
   PLUGIN "bcn_perception::WorkspaceDetectorNode"

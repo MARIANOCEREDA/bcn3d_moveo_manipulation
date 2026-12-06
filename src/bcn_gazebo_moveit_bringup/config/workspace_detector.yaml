@@ -1,8 +1,10 @@
 workspace_detector:
   ros__parameters:
-    input_topic: /camera/points
     output_topic: /points/workspace
     depth_input_topic: /camera/depth_image
     depth_output_topic: /depth_image/workspace
     camera_info_topic: /camera/camera_info
+    max_workspace_depth: 2.0
+    min_object_height: 0.015
+    max_object_height: 0.5
     display_latency: true

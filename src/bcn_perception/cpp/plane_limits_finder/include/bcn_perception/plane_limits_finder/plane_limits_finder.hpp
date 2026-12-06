@@ -25,9 +25,23 @@ namespace bcn_perception
 
                 ~PlaneLimitsFinder();
 
-                // Finds the plane closest to the sensor (the cloud's origin) among the large planes
-                // in the cloud and returns the x/y/z limits of its inliers. Non-finite points are
-                // skipped unless the cloud claims to be dense (is_dense), as PCL does.
+                /**
+                 * @brief Finds the plane closest to the sensor (the cloud's origin) among the large planes.
+                 * @details Non-finite points are skipped unless the cloud claims is_dense, as PCL does.
+                 * @param input_cloud Cloud in a frame whose origin is the sensor.
+                 * @param[out] plane n·p + d = 0, unit n pointing to the sensor side (d >= 0).
+                 * @param[out] inliers Indices in input_cloud of the finite points within kDistanceThresh.
+                 * @throws std::invalid_argument if fewer than 3 finite points remain after downsampling.
+                 * @throws std::runtime_error if no plane is found.
+                 */
+                void find_plane(
+                    const pcl::PointCloud<pcl::PointXYZ>::ConstPtr & input_cloud, Eigen::Vector4f & plane,
+                    pcl::Indices & inliers);
+
+                /**
+                 * @brief x/y/z limits of the inliers of find_plane(), in the cloud's frame.
+                 * @throws std::invalid_argument, std::runtime_error as find_plane().
+                 */
                 void workspace_from_pcl(
                     const pcl::PointCloud<pcl::PointXYZ>::ConstPtr & input_cloud,
                     AxisLimitsPcl & workspace_limits);
@@ -52,6 +66,7 @@ namespace bcn_perception
                 // only if it holds at least kMinPlaneFraction of the downsampled cloud.
                 static constexpr int kMaxPlanes = 5;
                 static constexpr double kMinPlaneFraction = 0.05;
+                static constexpr int kRefineIterations = 5; ///< Least-squares refits of the chosen plane.
 
                 void init_models(const pcl::PointCloud<pcl::PointXYZ>::ConstPtr & cloud);
         };

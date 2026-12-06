@@ -32,7 +32,8 @@ namespace bcn_perception
                  * @brief Finds the objects in the mask.
                  * @param depth Depth image, CV_32FC1 or CV_16UC1, scaled by StereoCameraInfo::depth_scale.
                  * @param mask CV_8UC1, non-zero on object pixels, same size as depth.
-                 * @param[out] objects One pose and size per object in base_link, cleared first.
+                 * @param[out] objects One pose and size per object in base_link, plus its pixel
+                 * bounding box in the cleaned mask; cleared first.
                  * @throws std::runtime_error if no camera info has been set.
                  * @throws std::invalid_argument if the image types or sizes don't match.
                  */

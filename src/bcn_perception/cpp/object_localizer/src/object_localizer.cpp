@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <stdexcept>
+#include <utility>
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
@@ -138,7 +139,11 @@ namespace bcn_perception
                 if (points.empty()) {
                     continue;
                 }
-                objects.push_back(locate_object(points));
+                Cluster object = locate_object(points);
+                object.bbox = cv::Rect(
+                    stats.at<int>(label, cv::CC_STAT_LEFT), stats.at<int>(label, cv::CC_STAT_TOP),
+                    stats.at<int>(label, cv::CC_STAT_WIDTH), stats.at<int>(label, cv::CC_STAT_HEIGHT));
+                objects.push_back(std::move(object));
             }
         }
     } // namespace object_localizer

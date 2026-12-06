@@ -2,3 +2,5 @@ object_detector:
   ros__parameters:
     depth_topic: /depth_image/workspace
     camera_info_topic: /camera/camera_info
+    detections_topic: /objects/detections
+    display_latency: true

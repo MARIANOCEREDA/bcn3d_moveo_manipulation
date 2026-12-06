@@ -32,6 +32,7 @@ namespace bcn_perception
     {
             ClusterPose pose;
             ClusterSize size;
+            cv::Rect bbox{}; ///< Bounding box of the cluster's pixels in the depth image [px].
     };
 
     /** @brief [min, max] range on one axis. */

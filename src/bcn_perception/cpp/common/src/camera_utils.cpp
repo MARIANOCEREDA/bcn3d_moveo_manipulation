@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace bcn_perception
 {
@@ -26,24 +27,29 @@ namespace bcn_perception
         const auto & p = camera_info_msg.p;
         const bool has_p = p[0] > 0.0 && p[5] > 0.0;
 
-        width = static_cast<int>(camera_info_msg.width);
-        height = static_cast<int>(camera_info_msg.height);
+        // Filled in a copy so a failed validate() leaves *this unchanged.
+        CameraIntrinsics result;
+        result.width = static_cast<int>(camera_info_msg.width);
+        result.height = static_cast<int>(camera_info_msg.height);
+        result.distortion_model = camera_info_msg.distortion_model;
         if (has_p) {
-            fx = p[0];
-            fy = p[5];
-            cx = p[2];
-            cy = p[6];
+            result.fx = p[0];
+            result.fy = p[5];
+            result.cx = p[2];
+            result.cy = p[6];
+            // Rectified image: no distortion left.
+            result.distortion.assign(camera_info_msg.d.size(), 0.0);
         } else {
             const auto & k = camera_info_msg.k;
-            fx = k[0];
-            fy = k[4];
-            cx = k[2];
-            cy = k[5];
+            result.fx = k[0];
+            result.fy = k[4];
+            result.cx = k[2];
+            result.cy = k[5];
+            result.distortion = camera_info_msg.d;
         }
-        distortion_model = camera_info_msg.distortion_model;
-        distortion = camera_info_msg.d;
 
-        validate();
+        result.validate();
+        *this = std::move(result);
     }
 
     bool CameraIntrinsics::contains(double u, double v) const

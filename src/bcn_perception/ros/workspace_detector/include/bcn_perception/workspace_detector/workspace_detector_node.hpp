@@ -3,20 +3,29 @@
 #include <memory>
 #include <string>
 
-#include "bcn_perception/depth_image_filter/depth_image_filter.hpp"
-#include "bcn_perception/pcl_passthrough_filter/pcl_passthrough_filter.hpp"
 #include "bcn_perception/plane_limits_finder/plane_limits_finder.hpp"
+#include "bcn_perception/workspace_segmenter/workspace_segmenter.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include "rclcpp_lifecycle/lifecycle_publisher.hpp"
 #include "sensor_msgs/msg/camera_info.hpp"
 #include "sensor_msgs/msg/image.hpp"
 #include "sensor_msgs/msg/point_cloud2.hpp"
-#include "tf2_ros/buffer.hpp"
-#include "tf2_ros/transform_listener.hpp"
 
 namespace bcn_perception
 {
+    /**
+     * @brief Keeps only the objects standing on the workspace plane in the depth image.
+     * @details Finds the plane closest to the camera once, from the backprojected depth image, then
+     * sets every pixel that is not above it (the plane, anything off it, holes) to 0. Depth images
+     * are not published until the plane is found. Works in the depth image's optical frame, no TF.
+     * The plane search ignores pixels deeper than max_workspace_depth, so the far floor doesn't compete.
+     * @par Usage
+     * `ros2 run bcn_perception workspace_detector_node --ros-args
+     *  -p depth_input_topic:=/camera/depth_image -p depth_output_topic:=/depth_image/workspace
+     *  -p camera_info_topic:=/camera/camera_info -p output_topic:=/points/workspace`,
+     * then `ros2 lifecycle set /workspace_detector configure` and `activate`.
+     */
     class WorkspaceDetectorNode : public rclcpp_lifecycle::LifecycleNode
     {
         public:
@@ -32,20 +41,22 @@ namespace bcn_perception
             CallbackReturn on_error(const rclcpp_lifecycle::State & previous_state) override;
 
         private:
-            void cloud_callback(sensor_msgs::msg::PointCloud2::UniquePtr msg);
             void depth_callback(sensor_msgs::msg::Image::UniquePtr msg);
             void camera_info_callback(sensor_msgs::msg::CameraInfo::ConstSharedPtr msg);
-            void find_workspace(const pcl::PointCloud<pcl::PointXYZ>::ConstPtr & cloud, const std::string & frame_id);
             void release_resources();
 
             /**
-             * @brief Gives depth_filter_ the camera model, from the camera info and TF.
-             * @param depth_frame Frame of the depth image (optical).
-             * @return False, with a throttled warning, if the camera info or the transform is missing.
+             * @brief Gives segmenter_ the intrinsics from the latest camera info.
+             * @return False, with a throttled warning, if there is no valid camera info yet.
              */
-            bool init_depth_camera(const std::string & depth_frame);
+            bool init_camera();
 
-            static pcl::PointCloud<pcl::PointXYZ>::Ptr to_pcl(const sensor_msgs::msg::PointCloud2 & msg);
+            /**
+             * @brief Backprojects the depth image and looks for the workspace plane in it.
+             * @return False, with a throttled warning, if no plane was found.
+             */
+            bool find_workspace(const cv::Mat & depth);
+
             static sensor_msgs::msg::PointCloud2::UniquePtr to_msg(
                 const pcl::PointCloud<pcl::PointXYZ> & cloud, const std_msgs::msg::Header & header);
 
@@ -55,24 +66,17 @@ namespace bcn_perception
              */
             static cv::Mat to_cv(sensor_msgs::msg::Image & msg);
 
-            std::string input_topic_;
             std::string output_topic_;
             std::string depth_input_topic_;
             std::string depth_output_topic_;
             std::string camera_info_topic_;
             bool display_latency_{false};
-            bool workspace_found_{false};
-            std::string limits_frame_; ///< Frame of the workspace limits: the cloud's frame.
+            float max_workspace_depth_{2.0F}; ///< Plane search ignores deeper pixels [m].
 
-            std::unique_ptr<pcl_passthrough_filter::PCLPassthroughFilter> filter_;
             std::unique_ptr<plane_limits_finder::PlaneLimitsFinder> plane_limits_finder_;
-            std::unique_ptr<depth_image_filter::DepthImageFilter> depth_filter_;
+            std::unique_ptr<workspace_segmenter::WorkspaceSegmenter> segmenter_;
             sensor_msgs::msg::CameraInfo::ConstSharedPtr camera_info_; ///< Latest; null until received.
 
-            std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
-            std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
-
-            rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr cloud_sub_;
             rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr depth_sub_;
             rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr camera_info_sub_;
             rclcpp_lifecycle::LifecyclePublisher<sensor_msgs::msg::PointCloud2>::SharedPtr cloud_pub_;

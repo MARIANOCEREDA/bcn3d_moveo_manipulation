@@ -52,9 +52,10 @@ namespace bcn_perception
 
             /**
              * @brief Fills the intrinsics from a CameraInfo message.
-             * @details Uses the rectified P matrix, or K if P is unset (uncalibrated driver).
+             * @details Uses the rectified P matrix (distortion then zeroed), or K and D if P is unset
+             * (uncalibrated driver).
              * @note Binning and ROI are ignored.
-             * @throws std::invalid_argument if the result fails validate().
+             * @throws std::invalid_argument if the result fails validate(); *this is then unchanged.
              */
             void from_camera_info_msg(const sensor_msgs::msg::CameraInfo & camera_info_msg);
     };
