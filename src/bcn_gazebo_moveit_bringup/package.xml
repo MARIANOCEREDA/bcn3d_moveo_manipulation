@@ -13,6 +13,8 @@
   <exec_depend>bcn_gazebo</exec_depend>
   <exec_depend>bcn_moveit_config</exec_depend>
   <exec_depend>bcn_perception</exec_depend>
+  <exec_depend>bcn_behavior</exec_depend>
+  <exec_depend>bcn_manipulation</exec_depend>
 
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>

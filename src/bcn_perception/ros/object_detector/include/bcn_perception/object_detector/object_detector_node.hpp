@@ -12,13 +12,17 @@
 #include "bcn_perception/object_localizer/object_localizer.hpp"
 #include "bcn_perception/common/camera_utils.hpp"
 #include "sensor_msgs/image_encodings.hpp"
-#include "vision_msgs/msg/detection2_d_array.hpp"
+#include "tf2_ros/buffer.hpp"
+#include "tf2_ros/transform_listener.hpp"
+#include "vision_msgs/msg/detection3_d_array.hpp"
 
 namespace bcn_perception
 {
     /**
-     * @brief Detects the objects in the workspace depth image and publishes them as 2D detections.
-     * @details Intra-process comms are forced on, so the depth image is not copied when composed in
+     * @brief Detects the objects in the workspace depth image and publishes them as 3D boxes in
+     * target_frame.
+     * @details The camera's pose in target_frame comes from TF; depth images are skipped until it is
+     * known. Intra-process comms are forced on, so the depth image is not copied when composed in
      * the same container as its publisher.
      * @par Usage
      * `ros2 run bcn_perception object_detector_node --ros-args -p depth_topic:=/depth_image/workspace
@@ -48,13 +52,13 @@ namespace bcn_perception
             static int from_encoding_to_cv_type(const std::string & encoding);
 
             /**
-             * @brief Clusters to a Detection2DArray, one detection per cluster, in input order.
-             * @details bbox is the cluster's pixel box. results[0] carries the 3D centre in pose
-             * (in Cluster::pose.frame_id, which the message can't state), class_id "object" and score 1.
-             * The 3D size has no field in Detection2D and is dropped.
-             * @param header Header of the depth image, so the boxes are in its pixels.
+             * @brief Clusters to a Detection3DArray, one detection per cluster, in input order.
+             * @details bbox is the cluster's axis-aligned 3D box (centre and size). results[0] repeats the
+             * centre, with class_id "object" and score 1. The pixel box has no field in Detection3D and is
+             * dropped.
+             * @param header Header of the depth image with frame_id set to target_frame, the boxes' frame.
              */
-            static vision_msgs::msg::Detection2DArray::UniquePtr to_detections_msg(
+            static vision_msgs::msg::Detection3DArray::UniquePtr to_detections_msg(
                 const std::vector<Cluster> & clusters, const std_msgs::msg::Header & header);
 
         private:
@@ -62,16 +66,26 @@ namespace bcn_perception
             void depth_callback(sensor_msgs::msg::Image::UniquePtr msg);
             void release_resources();
 
+            /**
+             * @brief Looks up optical_frame in target_frame_ (latest available, no wait).
+             * @return false, with a throttled warning, if TF has no such transform yet.
+             */
+            bool update_optical_to_target(const std::string & optical_frame, StereoCameraInfo & info);
+
             std::string depth_topic_;
             std::string camera_info_topic_;
             std::string detections_topic_;
+            std::string target_frame_; ///< Frame of the published boxes.
 
             sensor_msgs::msg::CameraInfo::ConstSharedPtr camera_info_; ///< Latest; null until received.
 
             rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr depth_sub_;
             rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr camera_info_sub_;
 
-            rclcpp_lifecycle::LifecyclePublisher<vision_msgs::msg::Detection2DArray>::SharedPtr detections_pub_;
+            rclcpp_lifecycle::LifecyclePublisher<vision_msgs::msg::Detection3DArray>::SharedPtr detections_pub_;
+
+            std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
+            std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
 
             std::shared_ptr<object_localizer::ObjectLocalizer> object_localizer_;
             StereoCameraInfo stereo_camera_info_;

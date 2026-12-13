@@ -4,3 +4,9 @@ object_detector:
     camera_info_topic: /camera/camera_info
     detections_topic: /objects/detections
     display_latency: true
+    target_frame: world
+
+detect_object_action_server:
+  ros__parameters:
+    detections_topic: /objects/detections
+    action_name: /detect_object

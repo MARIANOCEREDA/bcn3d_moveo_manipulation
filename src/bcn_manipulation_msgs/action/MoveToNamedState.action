@@ -1,0 +1,15 @@
+# Moves a planning group to a named state of the SRDF.
+
+# Goal
+string group      # planning group, e.g. "arm" or "gripper"
+string state      # named state of that group, e.g. "home", "open", "close"
+float32 speed_scale  # [0,1] speed scale for the motion
+float32 acceleration_scale  # [0,1] acceleration scale for the motion
+---
+# Result
+string error_code
+string message
+bool success
+---
+# Feedback
+string phase      # "planning" or "executing"

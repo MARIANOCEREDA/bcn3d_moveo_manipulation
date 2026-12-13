@@ -9,7 +9,7 @@ flowchart LR
     in_info[/"/camera/camera_info<br/>sensor_msgs/CameraInfo"/]
     out_depth[/"/depth_image/workspace<br/>sensor_msgs/Image, same encoding and frame<br/>objects only, everything else = 0"/]
     out_points[/"/points/workspace<br/>sensor_msgs/PointCloud2<br/>XYZ, unorganised, optical frame"/]
-    out_detections[/"/objects/detections<br/>vision_msgs/Detection2DArray<br/>pixel bbox + 3D centre"/]
+    out_detections[/"/objects/detections<br/>vision_msgs/Detection3DArray<br/>3D box: centre + size"/]
 
     %% ---------- workspace_detector node ----------
     subgraph workspace_detector["workspace_detector (lifecycle node, WorkspaceDetectorNode)"]
@@ -60,7 +60,7 @@ flowchart LR
             box["Per component: 3D box (2.5σ outlier cut)<br/>+ pixel bbox"]
             clean --> label --> box
         end
-        to_detections["to_detections_msg<br/>Cluster → Detection2D"]
+        to_detections["to_detections_msg<br/>Cluster → Detection3D"]
         make_mask --> clean
         box --> to_detections
     end
@@ -87,7 +87,7 @@ flowchart LR
 | Block | Code | Role |
 |---|---|---|
 | `workspace_detector` | `ros/workspace_detector/` (`WorkspaceDetectorNode`) | Lifecycle node: subscribes to the depth image and camera info, finds the table plane once, then keeps only the objects on it in every depth image. Publishes nothing until the plane is found. |
-| `object_detector` | `ros/object_detector/` (`ObjectDetectorNode`) | Lifecycle node: turns the workspace depth image into a mask, localizes the objects and publishes them as a `Detection2DArray`. |
+| `object_detector` | `ros/object_detector/` (`ObjectDetectorNode`) | Lifecycle node: turns the workspace depth image into a mask, localizes the objects and publishes them as a `Detection3DArray`. |
 | Object localization | `cpp/object_localizer/` (`ObjectLocalizer`) | Splits the mask into objects and returns each one's 3D box and pixel box (`Cluster`). |
 | Plane detector | `cpp/plane_limits_finder/` (`PlaneLimitsFinder`) | Finds the plane closest to the camera, refits it by least squares and returns it with its inliers. |
 | Segmentation | `cpp/workspace_segmenter/` (`WorkspaceSegmenter`) | Backprojects the depth image, stores the plane's extent (convex hull) and sets every non-object pixel to 0. |

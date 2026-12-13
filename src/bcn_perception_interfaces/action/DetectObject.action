@@ -1,0 +1,13 @@
+# Returns the objects detected on the table in the next depth image.
+
+# Goal
+bool trigger
+---
+# Result
+string error_code
+string message
+bool success
+vision_msgs/Detection3DArray detections
+---
+# Feedback
+string message

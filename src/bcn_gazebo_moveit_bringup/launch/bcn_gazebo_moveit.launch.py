@@ -27,6 +27,7 @@ def generate_launch_description():
     gazebo_share = FindPackageShare('bcn_gazebo')
     description_share = FindPackageShare('bcn_description')
     moveit_config_share = FindPackageShare('bcn_moveit_config')
+    behavior_share = FindPackageShare('bcn_behavior')
     ros_gz_sim_share = FindPackageShare('ros_gz_sim')
 
     world = LaunchConfiguration('world')
@@ -63,6 +64,7 @@ def generate_launch_description():
     rviz_config = PathJoinSubstitution([pkg_share, 'config', 'bcn_gazebo_moveit.rviz'])
     workspace_detector_config = PathJoinSubstitution([pkg_share, 'config', 'workspace_detector.yaml'])
     object_detector_config = PathJoinSubstitution([pkg_share, 'config', 'object_detector.yaml'])
+    tree_executor_config = PathJoinSubstitution([behavior_share, 'config', 'tree_executor.yaml'])
 
     gz_resource_path_env = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH',
@@ -122,6 +124,14 @@ def generate_launch_description():
         parameters=[object_detector_config, {'use_sim_time': True}],
         extra_arguments=[{'use_intra_process_comms': True}],
     )
+    object_detector_action_server_component = ComposableNode(
+        package='bcn_perception',
+        plugin='bcn_perception::DetectObjectActionServer',
+        name='detect_object_action_server',
+        namespace='',
+        parameters=[object_detector_config, {'use_sim_time': True}],
+        extra_arguments=[{'use_intra_process_comms': True}],
+    )
     perception_container = ComposableNodeContainer(
         package='rclcpp_components',
         executable='component_container_mt',
@@ -129,7 +139,7 @@ def generate_launch_description():
         namespace='',
         output='screen',
         parameters=[{'use_sim_time': True}],
-        composable_node_descriptions=[workspace_detector_component, object_detector_component],
+        composable_node_descriptions=[workspace_detector_component, object_detector_component, object_detector_action_server_component],
     )
     lifecycle_manager_node = Node(
         package='nav2_lifecycle_manager',
@@ -182,6 +192,44 @@ def generate_launch_description():
         ],
     )
 
+    manipulation_parameters = [
+        moveit_config.robot_description,
+        moveit_config.robot_description_semantic,
+        moveit_config.robot_description_kinematics,
+        {'use_sim_time': True},
+    ]
+    move_to_named_state_component = ComposableNode(
+        package='bcn_manipulation',
+        plugin='bcn_manipulation::MoveToNamedState',
+        name='move_to_named_state',
+        namespace='',
+        parameters=manipulation_parameters,
+    )
+    move_to_pose_component = ComposableNode(
+        package='bcn_manipulation',
+        plugin='bcn_manipulation::MoveToPose',
+        name='move_to_pose',
+        namespace='',
+        parameters=manipulation_parameters,
+    )
+    manipulation_container = ComposableNodeContainer(
+        package='rclcpp_components',
+        executable='component_container_mt',
+        name='manipulation_container',
+        namespace='',
+        output='screen',
+        parameters=[{'use_sim_time': True}],
+        composable_node_descriptions=[move_to_named_state_component, move_to_pose_component],
+    )
+
+    tree_executor_node = Node(
+        package='bcn_behavior',
+        executable='tree_executor_node',
+        name='tree_executor',
+        output='screen',
+        parameters=[tree_executor_config, {'use_sim_time': True}],
+    )
+
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
@@ -217,6 +265,8 @@ def generate_launch_description():
     ld.add_action(spawn_controllers_after_robot_handler)
     ld.add_action(static_virtual_joint_tf_node)
     ld.add_action(move_group_node)
+    ld.add_action(manipulation_container)
+    ld.add_action(tree_executor_node)
     ld.add_action(rviz_node)
 
     return ld

@@ -1,0 +1,8 @@
+[submodule "src/external/BehaviorTree.CPP"]
+	path = src/external/BehaviorTree.CPP
+	url = https://github.com/BehaviorTree/BehaviorTree.CPP
+	branch = master
+[submodule "src/external/BehaviorTree.ROS2"]
+	path = src/external/BehaviorTree.ROS2
+	url = https://github.com/BehaviorTree/BehaviorTree.ROS2
+	branch = humble

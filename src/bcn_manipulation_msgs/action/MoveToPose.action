@@ -1,0 +1,15 @@
+# Moves a planning group so that its tip link reaches a pose.
+
+# Goal
+string group      # planning group, e.g. "arm" or "gripper"
+geometry_msgs/PoseStamped pose  # target pose of the tip link; empty frame_id = planning frame
+float32 speed_scale  # [0,1] speed scale for the motion
+float32 acceleration_scale  # [0,1] acceleration scale for the motion
+---
+# Result
+string error_code
+string message
+bool success
+---
+# Feedback
+string phase      # "settingup", "planning" or "executing"

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4"
+      main_tree_to_execute="detect_and_pick">
+
+  <BehaviorTree ID="detect_and_pick">
+    <TryCatch>
+      <MoveToNamedState group="arm" state="home" speed_scale="1.0" acceleration_scale="1.0"/>
+      <MoveToNamedState group="gripper" state="open" speed_scale="1.0" acceleration_scale="1.0"/>
+      <RetryUntilSuccessful num_attempts="3">
+        <DetectObject object_pose="{object_pose}"
+                      object_size="{object_size}"/>
+      </RetryUntilSuccessful>
+      <ComputeGraspPoses object_pose="{object_pose}"
+                         object_size="{object_size}"
+                         pre_grasp_pose="{pre_grasp_pose}"
+                         grasp_pose="{grasp_pose}"
+                         lift_pose="{lift_pose}"/>
+      <SubTree ID="pick"
+               pre_grasp_pose="{pre_grasp_pose}"
+               grasp_pose="{grasp_pose}"
+               lift_pose="{lift_pose}"/>
+      <MoveToNamedState group="arm" state="home" speed_scale="1.0" acceleration_scale="1.0"/>
+      <Sequence name="recover">
+        <MoveToNamedState group="gripper" state="open" speed_scale="1.0" acceleration_scale="1.0"/>
+        <MoveToNamedState group="arm" state="home" speed_scale="1.0" acceleration_scale="1.0"/>
+      </Sequence>
+    </TryCatch>
+  </BehaviorTree>
+
+  <BehaviorTree ID="pick">
+    <Sequence>
+      <RetryUntilSuccessful num_attempts="2">
+        <MoveToPose group="arm" pose="{pre_grasp_pose}"/>
+      </RetryUntilSuccessful>
+      <MoveCartesian group="arm" pose="{grasp_pose}"/>
+      <MoveToNamedState group="gripper" state="close"/>
+      <MoveCartesian group="arm" pose="{lift_pose}"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Action ID="MoveToNamedState">
+      <input_port name="group" type="std::string">MoveIt planning group</input_port>
+      <input_port name="state" type="std::string">SRDF named state</input_port>
+      <input_port name="speed_scale" type="double" default="0.5">Max velocity scaling factor, 0;1</input_port>
+      <input_port name="acceleration_scale" type="double" default="0.5">Max acceleration scaling factor, (0, 1]</input_port>
+    </Action>
+    <Action ID="MoveToPose">
+      <input_port name="group" type="std::string">MoveIt planning group</input_port>
+      <input_port name="pose" type="geometry_msgs::msg::PoseStamped">Target pose of tool0</input_port>
+      <input_port name="speed_scale" type="double" default="0.5">Max velocity scaling factor, (0, 1]</input_port>
+      <input_port name="acceleration_scale" type="double" default="0.5">Max acceleration scaling factor, (0, 1]</input_port>
+    </Action>
+    <Action ID="MoveCartesian">
+      <input_port name="group" type="std::string">MoveIt planning group</input_port>
+      <input_port name="pose" type="geometry_msgs::msg::PoseStamped">Target pose of tool0, reached in a straight line</input_port>
+    </Action>
+    <Action ID="DetectObject">
+      <output_port name="object_pose" type="geometry_msgs::msg::PoseStamped">Object centre in the planning frame</output_port>
+      <output_port name="object_size" type="geometry_msgs::msg::Vector3">Object box size [m]</output_port>
+    </Action>
+    <Action ID="ComputeGraspPoses">
+      <input_port name="object_pose" type="geometry_msgs::msg::PoseStamped">Object centre in the planning frame</input_port>
+      <input_port name="object_size" type="geometry_msgs::msg::Vector3">Object box size [m]</input_port>
+      <output_port name="pre_grasp_pose" type="geometry_msgs::msg::PoseStamped">Approach pose above the object</output_port>
+      <output_port name="grasp_pose" type="geometry_msgs::msg::PoseStamped">Pose with the object between the fingers</output_port>
+      <output_port name="lift_pose" type="geometry_msgs::msg::PoseStamped">Pose after lifting the object</output_port>
+    </Action>
+    <SubTree ID="pick">
+      <input_port name="pre_grasp_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <input_port name="grasp_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <input_port name="lift_pose" type="geometry_msgs::msg::PoseStamped"/>
+    </SubTree>
+  </TreeNodesModel>
+
+</root>

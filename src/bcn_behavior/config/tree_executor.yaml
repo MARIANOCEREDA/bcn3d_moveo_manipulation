@@ -1,0 +1,7 @@
+tree_executor:
+  ros__parameters:
+    action_name: execute_tree
+    tick_frequency: 100
+    groot2_port: 1667
+    behavior_trees: [bcn_behavior/config/trees/test_trees]
+    plugins: [bcn_behavior/bt_plugins]
