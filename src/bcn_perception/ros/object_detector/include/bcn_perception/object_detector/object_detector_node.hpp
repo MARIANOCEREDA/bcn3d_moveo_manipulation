@@ -23,7 +23,8 @@ namespace bcn_perception
      * target_frame.
      * @details The camera's pose in target_frame comes from TF; depth images are skipped until it is
      * known. Intra-process comms are forced on, so the depth image is not copied when composed in
-     * the same container as its publisher.
+     * the same container as its publisher. With `exclusion_radius` > 0, boxes centred that close to
+     * target_frame's z axis are dropped: with target_frame at the robot base, that is the robot itself.
      * @par Usage
      * `ros2 run bcn_perception object_detector_node --ros-args -p depth_topic:=/depth_image/workspace
      *  -p camera_info_topic:=/camera/camera_info -p detections_topic:=/objects/detections`,
@@ -52,14 +53,15 @@ namespace bcn_perception
             static int from_encoding_to_cv_type(const std::string & encoding);
 
             /**
-             * @brief Clusters to a Detection3DArray, one detection per cluster, in input order.
+             * @brief Clusters to a Detection3DArray, one detection per cluster outside `exclusion_radius_`, in input
+             * order; ids are renumbered 0, 1, ...
              * @details bbox is the cluster's axis-aligned 3D box (centre and size). results[0] repeats the
              * centre, with class_id "object" and score 1. The pixel box has no field in Detection3D and is
              * dropped.
              * @param header Header of the depth image with frame_id set to target_frame, the boxes' frame.
              */
-            static vision_msgs::msg::Detection3DArray::UniquePtr to_detections_msg(
-                const std::vector<Cluster> & clusters, const std_msgs::msg::Header & header);
+            vision_msgs::msg::Detection3DArray::UniquePtr to_detections_msg(
+                const std::vector<Cluster> & clusters, const std_msgs::msg::Header & header) const;
 
         private:
             void camera_info_callback(sensor_msgs::msg::CameraInfo::ConstSharedPtr msg);
@@ -76,6 +78,8 @@ namespace bcn_perception
             std::string camera_info_topic_;
             std::string detections_topic_;
             std::string target_frame_; ///< Frame of the published boxes.
+            /// Boxes centred closer than this to target_frame's z axis are dropped (the robot's own base) [m]; 0 = off.
+            double exclusion_radius_{0.0};
 
             sensor_msgs::msg::CameraInfo::ConstSharedPtr camera_info_; ///< Latest; null until received.
 

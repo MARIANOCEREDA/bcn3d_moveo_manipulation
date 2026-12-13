@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4">
+  <!-- Pick with MoveToPose in place of MoveCartesian, which doesn't exist yet: the approach and the lift
+       are planned motions, not straight lines. -->
+  <BehaviorTree ID="test_pick">
+    <Sequence>
+      <MoveToNamedState group="arm" state="home" speed_scale="1.0" acceleration_scale="1.0" />
+      <MoveToNamedState group="gripper" state="open" speed_scale="1.0" acceleration_scale="1.0" />
+      <RetryUntilSuccessful num_attempts="3">
+        <DetectObject object_pose="{object_pose}" object_size="{object_size}" />
+      </RetryUntilSuccessful>
+      <ComputeGraspPoses object_pose="{object_pose}"
+                         object_size="{object_size}"
+                         pre_grasp_pose="{pre_grasp_pose}"
+                         grasp_pose="{grasp_pose}"
+                         lift_pose="{lift_pose}" />
+      <MoveToPose group="arm" pose="{pre_grasp_pose}" speed_scale="1.0" acceleration_scale="1.0" />
+      <MoveToPose group="arm" pose="{grasp_pose}" speed_scale="0.3" acceleration_scale="0.3" />
+      <MoveToNamedState group="gripper" state="close" speed_scale="0.5" acceleration_scale="0.5" />
+      <MoveToPose group="arm" pose="{lift_pose}" speed_scale="0.3" acceleration_scale="0.3" />
+    </Sequence>
+  </BehaviorTree>
+</root>

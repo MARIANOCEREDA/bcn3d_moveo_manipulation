@@ -3,10 +3,10 @@
   <BehaviorTree ID="test_move_to_pose_and_named_state" main_tree_to_execute="MainTree">
     <Sequence>
       <MoveToNamedState group="gripper" state="open" speed_scale="1.0" acceleration_scale="1.0" />
-      <MoveToPose group="arm" pose="world;0.323;0.0;0.333;0.0;1.0;0.0;0.0" speed_scale="1.0"
-        acceleration_scale="1.0" />
       <DetectObject object_pose="{object_pose}"
         object_size="{object_size}" />
+      <MoveToPose group="arm" pose="world;0.323;0.0;0.333;0.0;1.0;0.0;0.0" speed_scale="1.0"
+        acceleration_scale="1.0" />
       <MoveToNamedState group="gripper" state="close" speed_scale="1.0" acceleration_scale="1.0" />
       <MoveToNamedState group="arm" state="home" speed_scale="1.0" acceleration_scale="1.0" />
     </Sequence>

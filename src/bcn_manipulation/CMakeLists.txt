@@ -13,6 +13,10 @@ find_package(rclcpp_action REQUIRED)
 find_package(bcn_manipulation_msgs REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
 find_package(moveit_core REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(moveit_msgs REQUIRED)
 
 add_library(bcn_move_arm_interface SHARED src/move_arm_interface.cpp)
 
@@ -46,7 +50,27 @@ rclcpp_components_register_node(bcn_move_to_pose
   EXECUTABLE bcn_move_to_pose_node
   EXECUTOR MultiThreadedExecutor)
 
-install(TARGETS bcn_move_arm_interface bcn_move_to_named_state bcn_move_to_pose
+add_library(bcn_compute_grasp_poses SHARED src/compute_grasp_poses_action_server.cpp)
+target_include_directories(bcn_compute_grasp_poses PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
+target_link_libraries(bcn_compute_grasp_poses PUBLIC
+  rclcpp::rclcpp
+  rclcpp_components::component
+  rclcpp_action::rclcpp_action
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${moveit_msgs_TARGETS}
+  ${bcn_manipulation_msgs_TARGETS}
+)
+
+rclcpp_components_register_node(bcn_compute_grasp_poses
+  PLUGIN "bcn_manipulation::ComputeGraspPoses"
+  EXECUTABLE bcn_compute_grasp_poses_node
+  EXECUTOR MultiThreadedExecutor)
+
+install(TARGETS bcn_move_arm_interface bcn_move_to_named_state bcn_move_to_pose bcn_compute_grasp_poses
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin)

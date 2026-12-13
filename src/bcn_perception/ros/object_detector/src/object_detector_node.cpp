@@ -1,5 +1,6 @@
 #include "bcn_perception/object_detector/object_detector_node.hpp"
 
+#include <cmath>
 #include <exception>
 #include <memory>
 #include <string>
@@ -19,6 +20,7 @@ namespace bcn_perception
         declare_parameter<std::string>("camera_info_topic", "/camera/camera_info");
         declare_parameter<std::string>("detections_topic", "/objects/detections");
         declare_parameter<std::string>("target_frame", "world");
+        declare_parameter<double>("exclusion_radius", 0.0);
         declare_parameter<bool>("display_latency", false);
         object_localizer_ = std::make_shared<object_localizer::ObjectLocalizer>();
     }
@@ -29,6 +31,7 @@ namespace bcn_perception
         camera_info_topic_ = get_parameter("camera_info_topic").as_string();
         detections_topic_ = get_parameter("detections_topic").as_string();
         target_frame_ = get_parameter("target_frame").as_string();
+        exclusion_radius_ = get_parameter("exclusion_radius").as_double();
         tf_buffer_ = std::make_shared<tf2_ros::Buffer>(get_clock());
         tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
         detections_pub_ = create_publisher<vision_msgs::msg::Detection3DArray>(detections_topic_, 5);
@@ -210,16 +213,18 @@ namespace bcn_perception
     }
 
     vision_msgs::msg::Detection3DArray::UniquePtr ObjectDetectorNode::to_detections_msg(
-        const std::vector<Cluster> & clusters, const std_msgs::msg::Header & header)
+        const std::vector<Cluster> & clusters, const std_msgs::msg::Header & header) const
     {
         auto detections = std::make_unique<vision_msgs::msg::Detection3DArray>();
         detections->header = header;
         detections->detections.reserve(clusters.size());
-        for (std::size_t i = 0; i < clusters.size(); ++i) {
-            const auto & cluster = clusters[i];
+        for (const auto & cluster : clusters) {
+            if (std::hypot(cluster.pose.x, cluster.pose.y) < exclusion_radius_) {
+                continue;
+            }
             vision_msgs::msg::Detection3D detection;
             detection.header = header;
-            detection.id = std::to_string(i);
+            detection.id = std::to_string(detections->detections.size());
             detection.bbox.center.position.x = cluster.pose.x;
             detection.bbox.center.position.y = cluster.pose.y;
             detection.bbox.center.position.z = cluster.pose.z;

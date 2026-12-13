@@ -1,0 +1,17 @@
+# Computes a grasp of an object for the arm's tip link: the tool points down, tilted in the arm's vertical plane
+# by the first candidate tilt for which the pre-grasp, grasp and lift poses all have a collision-free IK solution.
+
+# Goal
+geometry_msgs/PoseStamped object_pose  # centre of the object's box; empty frame_id = planning frame
+geometry_msgs/Vector3 object_size      # box size [m]
+---
+# Result
+bool success
+string message
+float64 tilt                              # [rad] tool axis from straight down; > 0 points away from the base
+geometry_msgs/PoseStamped pre_grasp_pose  # tip link backed off along the tool axis
+geometry_msgs/PoseStamped grasp_pose      # tip link with the object between the fingers
+geometry_msgs/PoseStamped lift_pose       # tip link straight above the grasp
+---
+# Feedback
+float64 tilt                              # [rad] candidate being checked

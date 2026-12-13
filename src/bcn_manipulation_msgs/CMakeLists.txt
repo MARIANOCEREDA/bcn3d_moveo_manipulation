@@ -9,6 +9,7 @@ find_package(geometry_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "action/MoveToNamedState.action"
   "action/MoveToPose.action"
+  "action/ComputeGraspPoses.action"
   DEPENDENCIES action_msgs geometry_msgs
 )
 

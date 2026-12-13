@@ -12,11 +12,12 @@
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- Mount: camera fixed to base_link, looking forward and pitched down towards the table.
-       Same pose the Gazebo sensor used before (bcn_gazebo/urdf/include/sensors.urdf.xacro). -->
+  <!-- Mount: fixed to base_link but standing on the far side of the table (its edge is 0.80 m in front of the
+       robot), at the old height, facing the robot and pitched down towards (0.35, 0, 0). Mounted on the robot it was
+       either in link_2's way (in front of the shoulder) or hidden by the upright arm (behind it). -->
   <xacro:property name="camera_parent" value="base_link"/>
-  <xacro:property name="camera_mount_xyz" value="0.122 0 0.257"/>
-  <xacro:property name="camera_mount_rpy" value="0 0.46 0"/>
+  <xacro:property name="camera_mount_xyz" value="0.78 0 0.257"/>
+  <xacro:property name="camera_mount_rpy" value="0 0.57 ${pi}"/>
 
   <xacro:property name="zedm_width" value="0.1245"/>   <!-- along Y -->
   <xacro:property name="zedm_height" value="0.0305"/>  <!-- along Z -->

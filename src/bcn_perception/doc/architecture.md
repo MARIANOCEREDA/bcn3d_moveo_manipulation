@@ -1,6 +1,6 @@
 # bcn_perception architecture
 
-The perception pipeline, from the camera depth image to the depth image and cloud of the objects on the table, and the detections of those objects. Edit the Mermaid source below as the pipeline grows; GitHub and VS Code (with a Mermaid extension) render it.
+The perception pipeline, from the camera depth image to the depth image and cloud of the objects on the table, and the detections of those objects, served on request through the `detect_object` action. Edit the Mermaid source below as the pipeline grows; GitHub and VS Code (with a Mermaid extension) render it.
 
 ```mermaid
 flowchart LR
@@ -60,16 +60,25 @@ flowchart LR
             box["Per component: 3D box (2.5σ outlier cut)<br/>+ pixel bbox"]
             clean --> label --> box
         end
-        to_detections["to_detections_msg<br/>Cluster → Detection3D"]
+        to_detections["to_detections_msg<br/>drop boxes within exclusion_radius (robot base)<br/>Cluster → Detection3D"]
         make_mask --> clean
         box --> to_detections
     end
+
+    %% ---------- detect_object_action_server node ----------
+    subgraph detect_object_action_server["detect_object_action_server (plain node, DetectObjectActionServer)"]
+        direction LR
+        wait_next["Goal: wait up to 5 s<br/>for the next detections"]
+    end
+    action_detect[/"detect_object<br/>bcn_perception_interfaces/DetectObject<br/>result: Detection3DArray"/]
 
     in_depth --> to_cv
     in_info --> init_camera
     out_depth --> make_mask
     in_info --> box
     to_detections --> out_detections
+    out_detections --> wait_next
+    wait_next --> action_detect
     keep --> out_depth
     to_msg --> out_points
 
@@ -77,9 +86,9 @@ flowchart LR
     classDef topic fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
     classDef lib fill:#f1f8e9,stroke:#558b2f,color:#33691e
     classDef step fill:#fafafa,stroke:#616161,color:#212121
-    class in_depth,in_info,out_depth,out_points,out_detections topic
+    class in_depth,in_info,out_depth,out_points,out_detections,action_detect topic
     class to_cloud,voxel,ransac,closest,refine,set_workspace,keep,clean,label,box lib
-    class to_cv,init_camera,found,to_msg,make_mask,to_detections step
+    class to_cv,init_camera,found,to_msg,make_mask,to_detections,wait_next step
 ```
 
 ## Blocks
@@ -87,7 +96,8 @@ flowchart LR
 | Block | Code | Role |
 |---|---|---|
 | `workspace_detector` | `ros/workspace_detector/` (`WorkspaceDetectorNode`) | Lifecycle node: subscribes to the depth image and camera info, finds the table plane once, then keeps only the objects on it in every depth image. Publishes nothing until the plane is found. |
-| `object_detector` | `ros/object_detector/` (`ObjectDetectorNode`) | Lifecycle node: turns the workspace depth image into a mask, localizes the objects and publishes them as a `Detection3DArray`. |
+| `object_detector` | `ros/object_detector/` (`ObjectDetectorNode`) | Lifecycle node: turns the workspace depth image into a mask, localizes the objects, drops those centred within `exclusion_radius` of the robot base's axis (the robot itself, seen by the camera across the table) and publishes the rest as a `Detection3DArray`. |
+| `detect_object_action_server` | `ros/object_detector/` (`DetectObjectActionServer`) | Plain node: serves the `detect_object` action and answers each goal with the next `/objects/detections` message (5 s timeout). Used by the `DetectObject` BT plugin in `bcn_behavior`. |
 | Object localization | `cpp/object_localizer/` (`ObjectLocalizer`) | Splits the mask into objects and returns each one's 3D box and pixel box (`Cluster`). |
 | Plane detector | `cpp/plane_limits_finder/` (`PlaneLimitsFinder`) | Finds the plane closest to the camera, refits it by least squares and returns it with its inliers. |
 | Segmentation | `cpp/workspace_segmenter/` (`WorkspaceSegmenter`) | Backprojects the depth image, stores the plane's extent (convex hull) and sets every non-object pixel to 0. |

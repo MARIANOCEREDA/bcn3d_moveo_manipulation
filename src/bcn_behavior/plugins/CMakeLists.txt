@@ -46,7 +46,23 @@ target_link_libraries(detect_object_bt_plugin PUBLIC
   ${vision_msgs_TARGETS}
 )
 
+# ------------ compute grasp poses plugin ------------
+add_library(compute_grasp_poses_bt_plugin SHARED src/compute_grasp_poses_action.cpp)
+target_compile_definitions(compute_grasp_poses_bt_plugin PRIVATE BT_PLUGIN_EXPORT)
+
+target_include_directories(compute_grasp_poses_bt_plugin PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
+
+target_link_libraries(compute_grasp_poses_bt_plugin PUBLIC
+  behaviortree_ros2::behaviortree_ros2
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  ${bcn_manipulation_msgs_TARGETS}
+)
+
 install(TARGETS move_to_named_state_bt_plugin move_to_pose_bt_plugin detect_object_bt_plugin
+  compute_grasp_poses_bt_plugin
   LIBRARY DESTINATION ${BT_PLUGIN_DESTINATION}
   ARCHIVE DESTINATION ${BT_PLUGIN_DESTINATION}
   RUNTIME DESTINATION ${BT_PLUGIN_DESTINATION})

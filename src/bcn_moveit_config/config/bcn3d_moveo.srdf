@@ -53,11 +53,6 @@
     <disable_collisions link1="base_link" link2="link_1" reason="Adjacent"/>
     <disable_collisions link1="base_link" link2="link_2" reason="Never"/>
     <disable_collisions link1="base_link" link2="link_3" reason="Never"/>
-    <disable_collisions link1="camera_link" link2="gripper_idler_gear" reason="Never"/>
-    <disable_collisions link1="camera_link" link2="gripper_left_pivot_arm" reason="Never"/>
-    <disable_collisions link1="camera_link" link2="gripper_servo_gear" reason="Never"/>
-    <disable_collisions link1="camera_link" link2="link_4" reason="Never"/>
-    <disable_collisions link1="camera_link" link2="link_5" reason="Never"/>
     <disable_collisions link1="gripper_base" link2="gripper_idler_gear" reason="Adjacent"/>
     <disable_collisions link1="gripper_base" link2="gripper_left_pivot_arm" reason="Adjacent"/>
     <disable_collisions link1="gripper_base" link2="gripper_right_pivot_arm" reason="Adjacent"/>

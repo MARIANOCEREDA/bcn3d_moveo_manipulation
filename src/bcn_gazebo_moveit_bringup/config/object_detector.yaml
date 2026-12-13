@@ -5,6 +5,7 @@ object_detector:
     detections_topic: /objects/detections
     display_latency: true
     target_frame: world
+    exclusion_radius: 0.15  # [m] around world's z axis: drops the robot's own base, which the camera sees
 
 detect_object_action_server:
   ros__parameters:

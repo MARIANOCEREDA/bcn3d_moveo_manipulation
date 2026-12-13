@@ -64,6 +64,7 @@ def generate_launch_description():
     rviz_config = PathJoinSubstitution([pkg_share, 'config', 'bcn_gazebo_moveit.rviz'])
     workspace_detector_config = PathJoinSubstitution([pkg_share, 'config', 'workspace_detector.yaml'])
     object_detector_config = PathJoinSubstitution([pkg_share, 'config', 'object_detector.yaml'])
+    compute_grasp_poses_config = PathJoinSubstitution([pkg_share, 'config', 'compute_grasp_poses.yaml'])
     tree_executor_config = PathJoinSubstitution([behavior_share, 'config', 'tree_executor.yaml'])
 
     gz_resource_path_env = AppendEnvironmentVariable(
@@ -212,6 +213,13 @@ def generate_launch_description():
         namespace='',
         parameters=manipulation_parameters,
     )
+    compute_grasp_poses_component = ComposableNode(
+        package='bcn_manipulation',
+        plugin='bcn_manipulation::ComputeGraspPoses',
+        name='compute_grasp_poses',
+        namespace='',
+        parameters=[compute_grasp_poses_config, {'use_sim_time': True}],
+    )
     manipulation_container = ComposableNodeContainer(
         package='rclcpp_components',
         executable='component_container_mt',
@@ -219,7 +227,7 @@ def generate_launch_description():
         namespace='',
         output='screen',
         parameters=[{'use_sim_time': True}],
-        composable_node_descriptions=[move_to_named_state_component, move_to_pose_component],
+        composable_node_descriptions=[move_to_named_state_component, move_to_pose_component, compute_grasp_poses_component],
     )
 
     tree_executor_node = Node(
