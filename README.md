@@ -52,6 +52,6 @@ The trees the executor loads are in `src/bcn_behavior/config/trees`. `target_tre
 
 The `detect_and_pick` tree in the simulation (slowed down):
 
-<video src="https://github.com/MARIANOCEREDA/bcn3d_moveo_manipulation/raw/main/src/bcn_behavior/doc/bt_detect_and_pick_slow.webm" controls muted loop width="800"></video>
+![detect_and_pick in Gazebo](src/bcn_behavior/doc/bt_detect_and_pick_slow.gif)
 
-If the video doesn't play, [download it](src/bcn_behavior/doc/bt_detect_and_pick_slow.webm).
+The same run as a [WebM video](src/bcn_behavior/doc/bt_detect_and_pick_slow.webm).
