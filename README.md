@@ -41,10 +41,10 @@ Use `rviz:=true` (the default) to open RViz with the MotionPlanning panel. The l
 In a second terminal (after `source install/setup.bash`), run the test tree. It opens the gripper, moves the arm to a pose above the table, detects the object on the table, closes the gripper and returns to `home`:
 
 ```bash
-ros2 action send_goal /execute_tree btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: test_move_to_pose_and_named_state}"
+ros2 action send_goal /execute_tree btcpp_ros2_interfaces/action/ExecuteTree "{target_tree: test_pick}"
 ```
 
-The trees the executor loads are in `src/bcn_behavior/config/trees/test_trees/`. `target_tree` is the `ID` of a `<BehaviorTree>` in those files.
+The trees the executor loads are in `src/bcn_behavior/config/trees`. `target_tree` is the `ID` of a `<BehaviorTree>` in those files.
 
 ## More
 
