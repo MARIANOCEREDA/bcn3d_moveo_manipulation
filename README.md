@@ -2,6 +2,8 @@
 
 ROS 2 Lyrical workspace for the BCN3D Moveo, a 3D-printed 5-DOF arm with a parallel gripper and a ZED Mini camera on its base. It runs in Gazebo Sim with MoveIt 2. A depth-image perception pipeline finds the objects on the table, and behavior trees sequence the tasks by calling motion and detection action servers.
 
+The robot is the BCN3D Moveo described in the [Growbotics BCN3D Moveo project](https://robotics.growbotics.ai/projects/hardware/bcn3d-moveo/overview).
+
 ## Packages
 
 | Package | Contents |
@@ -46,6 +48,10 @@ ros2 action send_goal /execute_tree btcpp_ros2_interfaces/action/ExecuteTree "{t
 
 The trees the executor loads are in `src/bcn_behavior/config/trees`. `target_tree` is the `ID` of a `<BehaviorTree>` in those files.
 
-## More
+## Demo
 
-`.claude/AGENTS.md` describes the architecture, interfaces, parameters and known problems in detail.
+The `detect_and_pick` tree in the simulation (slowed down):
+
+<video src="https://github.com/MARIANOCEREDA/bcn3d_moveo_manipulation/raw/main/src/bcn_behavior/doc/bt_detect_and_pick_slow.webm" controls muted loop width="800"></video>
+
+If the video doesn't play, [download it](src/bcn_behavior/doc/bt_detect_and_pick_slow.webm).
